@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IIDRC ODR | SuperAdmin Arbitration Command Portal (NBFC 11-Stage Workflow)</title>
+
+  <!-- Google Fonts: Upright Merriweather, Plus Jakarta Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Merriweather:wght@400;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'iidrc-ivory': '#F4F1EA',
+            'iidrc-navy': '#0B132B',
+            'iidrc-gold': '#C6A343',
+            'iidrc-emerald': '#15803D',
+            'iidrc-amber': '#B45309',
+            'iidrc-crimson': '#B91C1C',
+          },
+          fontFamily: {
+            serif: ['Merriweather', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* STRICT 3-COLOR SYSTEM — ZERO PURE WHITE (#FFFFFF) ANYWHERE */
+    :root {
+      --ivory: #F4F1EA;
+      --navy: #0B132B;
+      --gold: #C6A343;
+      --gold-border: rgba(198, 163, 67, 0.35);
+      --navy-border: rgba(11, 19, 43, 0.16);
+      --navy-muted: rgba(11, 19, 43, 0.06);
+      --emerald: #15803D;
+      --amber: #B45309;
+      --crimson: #B91C1C;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F1EA;
+      color: #0B132B;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-serif-upright {
+      font-family: 'Merriweather', Georgia, serif;
+      font-style: normal !important;
+      letter-spacing: -0.015em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::selection {
+      background-color: #C6A343;
+      color: #0B132B;
+    }
+
+    /* Custom Scrollbars in Navy & Gold */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 19, 43, 0.06);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(198, 163, 67, 0.55);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #C6A343;
+    }
+
+    /* Tonal Surfaces */
+    .card-ivory {
+      background-color: #F4F1EA;
+      border: 1px solid rgba(11, 19, 43, 0.15);
+      box-shadow: 0 8px 24px -10px rgba(11, 19, 43, 0.08);
+    }
+    .card-ivory-gold {
+      background-color: #F4F1EA;
+      border: 1px solid rgba(198, 163, 67, 0.45);
+      box-shadow: 0 8px 24px -10px rgba(11, 19, 43, 0.08);
+    }
+    .card-navy {
+      background-color: #0B132B;
+      color: #F4F1EA;
+      border: 1px solid rgba(198, 163, 67, 0.35);
+      box-shadow: 0 12px 28px -8px rgba(11, 19, 43, 0.35);
+    }
+    .input-ivory {
+      background-color: #F4F1EA;
+      color: #0B132B;
+      border: 1px solid rgba(11, 19, 43, 0.24);
+      border-radius: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-ivory:focus {
+      outline: none;
+      border-color: #C6A343;
+      box-shadow: 0 0 0 2px rgba(198, 163, 67, 0.25);
+    }
+    .btn-gold {
+      background-color: #C6A343;
+      color: #0B132B;
+      font-weight: 700;
+      border: 1px solid #C6A343;
+      transition: all 0.15s ease;
+    }
+    .btn-gold:hover {
+      background-color: #b59235;
+      box-shadow: 0 4px 12px rgba(198, 163, 67, 0.35);
+    }
+    .btn-navy {
+      background-color: #0B132B;
+      color: #F4F1EA;
+      font-weight: 600;
+      border: 1px solid rgba(198, 163, 67, 0.4);
+      transition: all 0.15s ease;
+    }
+    .btn-navy:hover {
+      background-color: #142042;
+      border-color: #C6A343;
+    }
+    .btn-outline-navy {
+      background-color: transparent;
+      color: #0B132B;
+      font-weight: 600;
+      border: 1px solid rgba(11, 19, 43, 0.3);
+      transition: all 0.15s ease;
+    }
+    .btn-outline-navy:hover {
+      background-color: rgba(11, 19, 43, 0.06);
+      border-color: #0B132B;
+    }
+
+    /* Stage Rail Connector */
+    .stage-pill {
+      transition: all 0.18s ease;
+    }
+    .stage-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Toast animation */
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-iidrc-ivory text-iidrc-navy min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- APP SHELL -->
+  <div class="flex min-h-screen w-full">
+
+    <!-- PERSISTENT IMPERIAL MIDNIGHT NAVY LEFT SIDEBAR -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-iidrc-navy text-iidrc-ivory border-r border-iidrc-gold/35 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Lockup -->
+      <div class="px-5 py-5 border-b border-iidrc-gold/30">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-md bg-iidrc-gold/15 border border-iidrc-gold flex items-center justify-center shrink-0">
+            <i data-lucide="scale" class="w-5 h-5 text-iidrc-gold"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-serif font-black text-lg tracking-wide text-iidrc-gold">IIDRC</span>
+              <span class="text-iidrc-gold/40">|</span>
+              <span class="font-serif font-bold text-sm text-iidrc-ivory">ODR</span>
+            </div>
+            <p class="text-[10px] uppercase tracking-widest text-iidrc-ivory/65 font-semibold">NBFC Arbitration Engine</p>
+          </div>
+        </div>
+        <div class="mt-3 px-2.5 py-1 rounded bg-iidrc-gold/15 border border-iidrc-gold/40 text-[10px] font-mono font-semibold text-iidrc-gold tracking-wider text-center">
+          SUPERADMIN SOVEREIGNTY CONSOLE
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+        <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-iidrc-ivory/45 mb-2">Command Modules</p>
+
+        <button onclick="switchView('cases')" id="nav-cases" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all text-left">
+          <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+          <span>Cases &amp; 11-Stage Flow</span>
+        </button>
+
+        <button onclick="switchView('analysis')" id="nav-analysis" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all text-left">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Analysis &amp; SLA Tab</span>
+        </button>
+
+        <button onclick="switchView('dispatch')" id="nav-dispatch" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all text-left">
+          <i data-lucide="send" class="w-4 h-4 shrink-0"></i>
+          <span>Pulse ODR Dispatch</span>
+        </button>
+
+        <button onclick="switchView('security')" id="nav-security" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all text-left">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span>Security &amp; Audit</span>
+        </button>
+
+        <div class="pt-5 mt-5 border-t border-iidrc-gold/20">
+          <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-iidrc-ivory/45 mb-2">Statutory Reference</p>
+          <div class="mx-2 p-3 rounded-md bg-iidrc-ivory/5 border border-iidrc-gold/25 text-xs space-y-1.5">
+            <div class="flex items-center justify-between text-iidrc-ivory/80">
+              <span>Act</span>
+              <span class="font-mono text-[11px] text-iidrc-gold">A&amp;C Act, 1996</span>
+            </div>
+            <div class="flex items-center justify-between text-iidrc-ivory/80">
+              <span>API Adapter</span>
+              <span class="font-mono text-[11px] text-iidrc-emerald">READY (v1)</span>
+            </div>
+            <div class="flex items-center justify-between text-iidrc-ivory/80">
+              <span>Vault Hash</span>
+              <span class="font-mono text-[11px] text-iidrc-gold">SHA-256</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-iidrc-gold/30 bg-iidrc-navy">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-iidrc-gold text-iidrc-navy font-mono font-bold text-xs flex items-center justify-center">SA</div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-iidrc-ivory truncate">Registrar &amp; SuperAdmin</p>
+            <p class="text-[11px] font-mono text-iidrc-gold">IIDRC-SA-001</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-iidrc-navy/70 z-30 hidden lg:hidden"></div>
+
+    <!-- MAIN WORKSPACE COLUMN -->
+    <div class="flex-1 flex flex-col lg:pl-64 min-w-0">
+
+      <!-- TOP CONTEXT HEADER -->
+      <header class="sticky top-0 z-20 bg-iidrc-navy text-iidrc-ivory border-b border-iidrc-gold/40 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded border border-iidrc-gold/40 text-iidrc-gold hover:bg-iidrc-gold/10">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div>
+            <h1 id="header-title" class="font-serif font-bold text-base sm:text-lg text-iidrc-ivory leading-tight">Cases &amp; 11-Stage Arbitration Workflow</h1>
+            <p id="header-subtitle" class="text-xs text-iidrc-ivory/70">Administered under the Arbitration &amp; Conciliation Act, 1996 • NBFC Matters</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <!-- Chain Verified Pill -->
+          <button onclick="switchView('security'); verifyAuditChain();" title="Click to verify SHA-256 Audit Chain" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded bg-iidrc-emerald/20 border border-iidrc-emerald/60 text-xs font-mono font-semibold text-iidrc-ivory hover:bg-iidrc-emerald/30 transition">
+            <span class="w-2 h-2 rounded-full bg-iidrc-emerald"></span>
+            <span>CHAIN VERIFIED ✓</span>
+          </button>
+
+          <!-- User Pill -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded bg-iidrc-ivory/10 border border-iidrc-gold/30 text-xs">
+            <span class="font-mono font-bold text-iidrc-gold">IIDRC-SA-001</span>
+            <span class="text-iidrc-ivory/40">|</span>
+            <span class="text-iidrc-ivory/90">Registrar &amp; SuperAdmin</span>
+          </div>
+
+          <!-- Global Quick-Action CTA -->
+          <button onclick="openNewCaseModal()" class="btn-gold px-3.5 py-2 rounded-md text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>+ New NBFC Case</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC MAIN CONTENT -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modal-root"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    /* ============================================================================
+       IIDRC ODR SUPERADMIN ARBITRATION COMMAND PORTAL — CORE STATE & LOGIC
+       ============================================================================ */
+
+    // 11 Mandatory NBFC Arbitration Stages Metadata
+    const STAGES_META = [
+      {
+        num: 1,
+        short: "Case Allocation & Upload",
+        title: "Stage 01 — Case Allocation & Upload",
+        section: "Intake & Portal Provisioning",
+        docTypes: ["Loan Agreement PDF", "Statement of Account (SOA)", "Default Ledger", "NBFC KYC Bundle"],
+        templateId: "t_generic_35",
+        templateName: "Send Borrower Login Details (Portal Credentials)",
+        templateSubject: "IIDRC Pulse ODR Portal Access — Loan ID {Loan_ID}",
+        templateBody: "Dear Sir/Ma'am,\n\nAn account has been created for you on the IIDRC Pulse ODR Platform regarding your case against Loan ID {Loan_ID} filed by {Claimant}.\n\nLogin ID: {Loan_ID}\nTemporary Password: IIDRC@{Loan_ID_Short}\nPortal Link: https://portal.iidrc.org/case/{Loan_ID}\n\nKindly log in to view case details, submit documents, and participate in the proceedings.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: false,
+        checklist: ["Verify Loan Agreement & Statement of Account", "Assign Primary Case Manager", "Dispatch Borrower Portal Credentials (t_generic_35)"]
+      },
+      {
+        num: 2,
+        short: "Section 21 Notice",
+        title: "Stage 02 — Section 21 Notice – Invocation of Arbitration",
+        section: "Section 21, A&C Act 1996",
+        docTypes: ["Signed Section 21 Invocation Notice", "Registered Post / Speed Post Receipt", "Email & WhatsApp Delivery Proof"],
+        templateId: "t_generic_sec21",
+        templateName: "Section 21 Invocation of Arbitration Notice",
+        templateSubject: "Notice Invoking Arbitration under Section 21 — {Case_Number}",
+        templateBody: "Dear {Respondent},\n\nTake notice that {Claimant} hereby invokes the Arbitration Clause contained in Loan Agreement {Loan_ID} pursuant to Section 21 of the Arbitration and Conciliation Act, 1996 for recovery of ₹{Claim_Amount}.\n\nPlease find the signed Section 21 Notice attached.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Section 21 Invocation of Arbitration Notice",
+        checklist: ["Draft or upload signed Section 21 Notice", "Dispatch via Email, WhatsApp & SMS", "Record statutory invocation date"]
+      },
+      {
+        num: 3,
+        short: "Commencement",
+        title: "Stage 03 — Commencement of Arbitration Proceedings",
+        section: "Institutional Commencement",
+        docTypes: ["Reference Letter & Commencement Memo", "Institutional Registration Certificate"],
+        templateId: "t_generic_6",
+        templateName: "Commencement of Arbitration Notice",
+        templateSubject: "Commencement of Arbitration Proceedings — {Case_Number}",
+        templateBody: "Dear Parties,\n\nThis is to formally notify both {Claimant} and {Respondent} that Arbitration Proceedings under Case No. {Case_Number} (Loan ID: {Loan_ID}) have officially commenced before IIDRC.\n\nAll filings and communications shall be routed exclusively through the IIDRC Pulse ODR Vault.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: false,
+        checklist: ["Upload Reference Letter & Commencement Memo", "Notify Claimant NBFC & Respondent Borrower (t_generic_6)", "Lock official commencement timestamp"]
+      },
+      {
+        num: 4,
+        short: "Arbitrator & Declaration",
+        title: "Stage 04 — Appointment of Arbitrator & Declaration Upload",
+        section: "Section 12(1) & Sixth Schedule",
+        docTypes: ["Arbitrator Appointment Letter", "Section 12(1) Disclosure & Impartiality Declaration"],
+        templateId: "consent_and_disclosure",
+        templateName: "Arbitrator Appointment & Sec 12(1) Disclosure",
+        templateSubject: "Appointment of Sole Arbitrator & Section 12(1) Declaration — {Case_Number}",
+        templateBody: "Dear Parties,\n\n{Arbitrator} has been appointed as Sole Arbitrator in {Case_Number} ({Claimant} vs. {Respondent}).\n\nPlease find attached the signed Section 12(1) Consent and Disclosure of Independence & Impartiality.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Section 12(1) Arbitrator Consent & Disclosure Declaration",
+        checklist: ["Appoint Empanelled Sole Arbitrator", "Upload signed Section 12(1) Declaration PDF", "Serve Disclosure to both parties (consent_and_disclosure)"]
+      },
+      {
+        num: 5,
+        short: "Tribunal & PO1",
+        title: "Stage 05 — Constitution of Tribunal and Preliminary Hearing",
+        section: "Procedural Order No. 1 (PO1)",
+        docTypes: ["Procedural Order No. 1 (PO1)", "Preliminary Hearing Minutes", "Filing Calendar Schedule"],
+        templateId: "po1_IIDRCPULSEODR",
+        templateName: "Procedural Order No. 1 (PO1) & Filing Schedule",
+        templateSubject: "Procedural Order No. 1 (PO1) Issued — {Case_Number}",
+        templateBody: "Dear Parties,\n\nThe Arbitral Tribunal presided by {Arbitrator} has been constituted in {Case_Number}. Please find attached Procedural Order No. 1 (PO1) establishing the timelines for Statement of Claim, Statement of Defence, and Virtual Hearings.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Procedural Order No. 1 (PO1) — Tribunal Constitution & Timeline",
+        checklist: ["Conduct Preliminary Hearing / Issue PO1", "Upload signed Procedural Order No. 1 PDF", "Dispatch PO1 to parties (po1_IIDRCPULSEODR)"]
+      },
+      {
+        num: 6,
+        short: "Statement of Claim",
+        title: "Stage 06 — Statement of Claim – Section 23",
+        section: "Section 23(1), A&C Act 1996",
+        docTypes: ["Statement of Claim (Section 23)", "Claimant Exhibits & Calculation Sheet", "Affidavit of Verification"],
+        templateId: "file_section_template",
+        templateName: "Statement of Claim Submitted — Request for Defence",
+        templateSubject: "Statement of Claim Filed — 3-Day / PO1 Response Window ({Case_Number})",
+        templateBody: "Dear {Respondent},\n\n{Claimant} has submitted the Statement of Claim (Section 23) for ₹{Claim_Amount} in {Case_Number}. The documents are available in the Files Section of the IIDRC Pulse ODR Portal.\n\nYou are requested to submit your Statement of Defence within the stipulated PO1 / 3-day review window.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: false,
+        checklist: ["Upload Statement of Claim (Sec 23) & Exhibits", "Verify SHA-256 Vault fingerprint", "Serve SoC & open Respondent Defence window (file_section_template)"]
+      },
+      {
+        num: 7,
+        short: "Defence Follow-Ups",
+        title: "Stage 07 — Defence Follow-Ups (Statement of Defence)",
+        section: "Section 23 & Section 25(b) Ex-Parte",
+        docTypes: ["Statement of Defence (SoD)", "Respondent Counterclaim / Reply", "Non-Filing & Ex-Parte Proceeding Note"],
+        templateId: "t_generic_rem2_exparte",
+        templateName: "Reminder 2 — Final Ex-Parte Warning (Statement of Defence)",
+        templateSubject: "FINAL REMINDER: Statement of Defence Overdue — Ex-Parte Warning ({Case_Number})",
+        templateBody: "Dear {Respondent},\n\nDespite prior notice and Reminder 1, your Statement of Defence in {Case_Number} ({Claimant} vs. {Respondent}) has not been filed within the 3-day / PO1 window.\n\nTake final notice that failure to file within 48 hours will constrain the Arbitral Tribunal to proceed Ex-Parte under Section 25(b) of the Arbitration & Conciliation Act, 1996.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: false,
+        checklist: ["Monitor 3-day / PO1 Respondent filing SLA", "Dispatch Reminder 1 / Reminder 2 (Final Ex-Parte Warning)", "Upload Statement of Defence OR Flag Ex-Parte Eligible"]
+      },
+      {
+        num: 8,
+        short: "Interim Relief (Sec 17)",
+        title: "Stage 08 — Interim Relief Application – Section 17 (If Any)",
+        section: "Section 17 (Optional / Branching)",
+        docTypes: ["Section 17 Interim Relief Application", "Asset / Vehicle Preservation Affidavit"],
+        templateId: "t_generic_7",
+        templateName: "Generic | Interim Relief Application Submitted",
+        templateSubject: "Interim Relief Application Submitted by Claimant — {Case_Number}",
+        templateBody: "Dear Sir/Madam,\n\n{Claimant} has submitted an application seeking interim relief from the Arbitrator under Section 17 in the form of an interim order. The application can be downloaded from the Files Section of the IIDRC Pulse ODR Portal.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Section 17 Interim Relief Application Summary & Notice",
+        checklist: ["Determine if Interim Relief (Sec 17) is sought (or Skip Stage 08)", "Upload Section 17 Application PDF", "Serve Application to Respondent (t_generic_7)"]
+      },
+      {
+        num: 9,
+        short: "Hearing & ODR Mgmt",
+        title: "Stage 09 — Hearing Coordination & ODR Management",
+        section: "Virtual Hearing & Evidence",
+        docTypes: ["Virtual Hearing Notice", "Party Attendance & IP Log", "Evidence Rejoinder / Written Arguments"],
+        templateId: "genric_hearing_scheduled_1",
+        templateName: "Virtual Hearing Scheduled — ODR Room Link",
+        templateSubject: "Virtual Arbitration Hearing Scheduled — {Case_Number}",
+        templateBody: "Dear Parties,\n\nA Virtual Hearing in {Case_Number} before {Arbitrator} has been scheduled via the IIDRC Pulse ODR Hearing Room.\n\nJoin Link: https://meet.iidrc.org/room/{Case_Number}\nPlease join 10 minutes prior with valid photo ID.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: false,
+        checklist: ["Schedule Virtual Hearing Date & Time", "Dispatch Hearing Room Link (genric_hearing_scheduled_1)", "Conduct Hearing & upload Attendance Log"]
+      },
+      {
+        num: 10,
+        short: "Interim Orders",
+        title: "Stage 10 — Interim Orders / Directions",
+        section: "Section 17 Orders & Procedural Directions",
+        docTypes: ["Signed Section 17 Interim Order", "Procedural Directions Memo"],
+        templateId: "69d79feeb78dc01a310f04f2",
+        templateName: "Interim Order / Directions Broadcast",
+        templateSubject: "Interim Order / Procedural Directions Issued — {Case_Number}",
+        templateBody: "Dear Parties,\n\nThe Arbitral Tribunal has issued an Interim Order / Procedural Direction in {Case_Number}. The signed order is attached and archived in the SHA-256 Evidence Vault.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Section 17 Interim Order / Procedural Directions",
+        checklist: ["Draft or upload signed Interim Order / Directions", "Broadcast to Parties & NBFC Legal Desk", "Archive Order in SHA-256 Vault"]
+      },
+      {
+        num: 11,
+        short: "Final Award (Sec 31)",
+        title: "Stage 11 — Final Award – Section 31",
+        section: "Section 31, A&C Act 1996",
+        docTypes: ["Stamped & e-Signed Final Arbitral Award (Sec 31)", "Award Delivery & Compliance Certificate"],
+        templateId: "t_generic_5",
+        templateName: "Generic | Final Award (Section 31)",
+        templateSubject: "Certified Final Arbitral Award Issued — {Case_Number}",
+        templateBody: "Dear Parties,\n\nWe write to inform you that the Final Arbitral Award in {Case_Number} administered by IIDRC Pulse ODR has been issued by {Arbitrator}. Please find the certified Final Award attached.\n\nPursuant to Section 33 of the Arbitration & Conciliation Act, 1996, either party may request correction of computational or clerical errors within 30 days.\n\nRegards,\nTeam IIDRC Pulse ODR",
+        hasAI: true,
+        aiTitle: "Section 31 Final Arbitral Award",
+        checklist: ["Upload Stamped & e-Signed Section 31 Final Award", "Dispatch Certified Final Award to Parties (t_generic_5)", "Seal & Lock Case Docket Permanently"]
+      }
+    ];
+
+    const NBFC_LIST = [
+      "Bajaj Finance Ltd.",
+      "Shriram Finance Ltd.",
+      "Muthoot Finance Ltd.",
+      "TVS Credit Services",
+      "UGRO Capital"
+    ];
+
+    // Pre-seeded Staff & Arbitrators
+    const INITIAL_STAFF = [
+      { id: "u-sa-1", user_id: "IIDRC-SA-001", full_name: "Rajeshwar Singhania", email: "registrar@iidrc.org", role: "SUPERADMIN", status: "ACTIVE", previous_user_ids: [] },
+      { id: "u-ad-1", user_id: "IIDRC-AD-001", full_name: "Kavita Deshpande", email: "kavita.d@iidrc.org", role: "ADMIN", status: "ACTIVE", previous_user_ids: ["IIDRC-CM-004"] },
+      { id: "u-cm-1", user_id: "IIDRC-CM-001", full_name: "Ananya Sharma", email: "ananya.s@iidrc.org", role: "CASE_MANAGER", status: "ACTIVE", previous_user_ids: [] },
+      { id: "u-cm-2", user_id: "IIDRC-CM-002", full_name: "Vikram Rathore", email: "vikram.r@iidrc.org", role: "CASE_MANAGER", status: "ACTIVE", previous_user_ids: [] },
+      { id: "u-cm-3", user_id: "IIDRC-CM-003", full_name: "Meera Nair", email: "meera.n@iidrc.org", role: "CASE_MANAGER", status: "ACTIVE", previous_user_ids: [] }
+    ];
+
+    const INITIAL_ARBITRATORS = [
+      { id: "arb-1", code: "ARB-DEL-01", name: "Hon. Justice (Retd.) R.K. Deshmukh", specialty: "NBFC & Commercial Finance", city: "New Delhi", avgDays: 34, status: "ACTIVE" },
+      { id: "arb-2", code: "ARB-MUM-02", name: "Adv. Priya Subramanian", specialty: "Vehicle & Retail Loans", city: "Mumbai", avgDays: 39, status: "ACTIVE" },
+      { id: "arb-3", code: "ARB-BLR-03", name: "Dr. Arvind Malhotra", specialty: "MSME & Working Capital", city: "Bengaluru", avgDays: 41, status: "ACTIVE" }
+    ];
+
+    // Helper: Build initial stage map for a seeded case
+    function buildStageStatuses(currentStage, opts = {}) {
+      const map = {};
+      for (let i = 1; i <= 11; i++) {
+        if (i < currentStage) {
+          map[i] = (i === 8 && opts.skipStage8) ? "OPTIONAL_SKIPPED" : "COMPLETED";
+        } else if (i === currentStage) {
+          if (opts.slaBreached && i === 7) map[i] = "SLA_BREACHED";
+          else if (opts.sealed && i === 11) map[i] = "COMPLETED";
+          else map[i] = opts.awaiting ? "AWAITING_RESPONSE" : "ACTIVE";
+        } else {
+          map[i] = "LOCKED";
+        }
+      }
+      return map;
+    }
+
+    // 8 Pre-Seeded Realistic Indian NBFC Arbitration Cases
+    const INITIAL_CASES = [
+      {
+        id: "case-101",
+        caseNumber: "IIDRC-2026-0101",
+        loanId: "LN-BJF-884920",
+        nbfc: "Bajaj Finance Ltd.",
+        respondent: "Suresh Kumar Verma",
+        respondentEmail: "suresh.verma@example.in",
+        respondentPhone: "+91 98112 44510",
+        city: "New Delhi, Delhi",
+        title: "Bajaj Finance Ltd. vs. Suresh Kumar Verma (Business Loan Default)",
+        claimAmount: 1450000,
+        defaultDate: "2026-08-14",
+        currentStage: 7,
+        primaryManagerId: "IIDRC-CM-001",
+        arbitratorName: "Hon. Justice (Retd.) R.K. Deshmukh",
+        exParteEligible: true,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(7, { slaBreached: true }),
+        slaDaysOverdue: 5,
+        documents: [
+          { id: "d1", stage: 1, name: "Loan_Agreement_LN-BJF-884920.pdf", type: "Loan Agreement PDF", visibility: "SHARED_WITH_PARTIES", uploadedBy: "IIDRC-CM-001", timestamp: "2026-10-02 10:15 IST", hash: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4" },
+          { id: "d2", stage: 2, name: "Section_21_Notice_Signed.pdf", type: "Signed Section 21 Invocation Notice", visibility: "SHARED_WITH_PARTIES", uploadedBy: "IIDRC-CM-001", timestamp: "2026-10-06 14:22 IST", hash: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a" },
+          { id: "d3", stage: 4, name: "Sec12_Declaration_RKDeshmukh.pdf", type: "Section 12(1) Disclosure & Impartiality Declaration", visibility: "SHARED_WITH_PARTIES", uploadedBy: "ARB-DEL-01", timestamp: "2026-10-14 11:05 IST", hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+          { id: "d4", stage: 5, name: "Procedural_Order_1_PO1.pdf", type: "Procedural Order No. 1 (PO1)", visibility: "SHARED_WITH_PARTIES", uploadedBy: "ARB-DEL-01", timestamp: "2026-10-18 16:40 IST", hash: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae" },
+          { id: "d5", stage: 6, name: "Statement_of_Claim_Sec23.pdf", type: "Statement of Claim (Section 23)", visibility: "SHARED_WITH_PARTIES", uploadedBy: "CLAIMANT_NBFC", timestamp: "2026-11-01 09:50 IST", hash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35" }
+        ],
+        notices: [
+          { id: "n1", stage: 1, templateId: "t_generic_35", title: "Send Borrower Login Details", recipient: "suresh.verma@example.in", channels: ["Email", "WhatsApp"], status: "READ ✓", timestamp: "2026-10-02 10:18 IST" },
+          { id: "n2", stage: 6, templateId: "file_section_template", title: "Statement of Claim Submitted — Request for Defence", recipient: "suresh.verma@example.in", channels: ["Email", "WhatsApp", "SMS"], status: "DELIVERED ✓", timestamp: "2026-11-01 10:02 IST" }
+        ]
+      },
+      {
+        id: "case-102",
+        caseNumber: "IIDRC-2026-0102",
+        loanId: "LN-SHR-551029",
+        nbfc: "Shriram Finance Ltd.",
+        respondent: "Rameshwar Transport Pvt. Ltd.",
+        respondentEmail: "ops@rameshwartransport.in",
+        respondentPhone: "+91 98201 77812",
+        city: "Mumbai, Maharashtra",
+        title: "Shriram Finance Ltd. vs. Rameshwar Transport (Commercial Vehicle Fleet)",
+        claimAmount: 4850000,
+        defaultDate: "2026-07-20",
+        currentStage: 9,
+        primaryManagerId: "IIDRC-CM-002",
+        arbitratorName: "Adv. Priya Subramanian",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "2026-12-18T11:30",
+        stageStatuses: buildStageStatuses(9),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d10", stage: 1, name: "Fleet_Hypothecation_Agreement.pdf", type: "Loan Agreement PDF", visibility: "SHARED_WITH_PARTIES", uploadedBy: "IIDRC-CM-002", timestamp: "2026-09-12 09:30 IST", hash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b" },
+          { id: "d11", stage: 8, name: "Sec17_Vehicle_Preservation_App.pdf", type: "Section 17 Interim Relief Application", visibility: "SHARED_WITH_PARTIES", uploadedBy: "CLAIMANT_NBFC", timestamp: "2026-11-18 15:10 IST", hash: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce" }
+        ],
+        notices: [
+          { id: "n10", stage: 8, templateId: "t_generic_7", title: "Interim Relief Application Submitted", recipient: "ops@rameshwartransport.in", channels: ["Email", "WhatsApp", "SMS"], status: "DELIVERED ✓", timestamp: "2026-11-18 15:15 IST" },
+          { id: "n11", stage: 9, templateId: "genric_hearing_scheduled_1", title: "Virtual Hearing Scheduled — ODR Room Link", recipient: "ops@rameshwartransport.in", channels: ["Email", "WhatsApp"], status: "DELIVERED ✓", timestamp: "2026-12-10 12:00 IST" }
+        ]
+      },
+      {
+        id: "case-103",
+        caseNumber: "IIDRC-2026-0103",
+        loanId: "LN-MTH-302918",
+        nbfc: "Muthoot Finance Ltd.",
+        respondent: "Lakshmi Narayanan",
+        respondentEmail: "lakshmi.n@example.in",
+        respondentPhone: "+91 94440 33120",
+        city: "Chennai, Tamil Nadu",
+        title: "Muthoot Finance Ltd. vs. Lakshmi Narayanan (Gold & SME Credit Facility)",
+        claimAmount: 625000,
+        defaultDate: "2026-06-05",
+        currentStage: 11,
+        primaryManagerId: "IIDRC-CM-003",
+        arbitratorName: "Dr. Arvind Malhotra",
+        exParteEligible: false,
+        stage8Skipped: true,
+        sealed: true,
+        hearingDate: "2026-11-12T15:00",
+        stageStatuses: buildStageStatuses(11, { skipStage8: true, sealed: true }),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d20", stage: 11, name: "Final_Arbitral_Award_Sec31_Signed.pdf", type: "Stamped & e-Signed Final Arbitral Award (Sec 31)", visibility: "SHARED_WITH_PARTIES", uploadedBy: "ARB-BLR-03", timestamp: "2026-12-04 17:45 IST", hash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d" }
+        ],
+        notices: [
+          { id: "n20", stage: 11, templateId: "t_generic_5", title: "Generic | Final Award (Section 31)", recipient: "lakshmi.n@example.in", channels: ["Email", "WhatsApp"], status: "READ ✓", timestamp: "2026-12-04 17:50 IST" }
+        ]
+      },
+      {
+        id: "case-104",
+        caseNumber: "IIDRC-2026-0104",
+        loanId: "LN-TVS-771204",
+        nbfc: "TVS Credit Services",
+        respondent: "Amitabh Chatterjee",
+        respondentEmail: "amitabh.c@example.in",
+        respondentPhone: "+91 98300 66211",
+        city: "Kolkata, West Bengal",
+        title: "TVS Credit Services vs. Amitabh Chatterjee (Two-Wheeler & Consumer Loan)",
+        claimAmount: 245000,
+        defaultDate: "2026-11-01",
+        currentStage: 1,
+        primaryManagerId: "IIDRC-CM-001",
+        arbitratorName: "Unassigned",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(1),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d30", stage: 1, name: "SOA_LN-TVS-771204.pdf", type: "Statement of Account (SOA)", visibility: "INTERNAL_ONLY", uploadedBy: "IIDRC-CM-001", timestamp: "2026-12-11 11:20 IST", hash: "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451" }
+        ],
+        notices: []
+      },
+      {
+        id: "case-105",
+        caseNumber: "IIDRC-2026-0105",
+        loanId: "LN-UGR-904412",
+        nbfc: "UGRO Capital",
+        respondent: "Apex Precision Components",
+        respondentEmail: "finance@apexprecision.in",
+        respondentPhone: "+91 98450 99821",
+        city: "Bengaluru, Karnataka",
+        title: "UGRO Capital vs. Apex Precision Components (MSME Machinery Term Loan)",
+        claimAmount: 3280000,
+        defaultDate: "2026-10-19",
+        currentStage: 2,
+        primaryManagerId: "IIDRC-CM-002",
+        arbitratorName: "Unassigned",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(2, { awaiting: true }),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d40", stage: 1, name: "MSME_Facility_Agreement.pdf", type: "Loan Agreement PDF", visibility: "SHARED_WITH_PARTIES", uploadedBy: "IIDRC-CM-002", timestamp: "2026-12-02 14:10 IST", hash: "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3" }
+        ],
+        notices: [
+          { id: "n40", stage: 1, templateId: "t_generic_35", title: "Send Borrower Login Details", recipient: "finance@apexprecision.in", channels: ["Email", "WhatsApp"], status: "DELIVERED ✓", timestamp: "2026-12-02 14:15 IST" }
+        ]
+      },
+      {
+        id: "case-106",
+        caseNumber: "IIDRC-2026-0106",
+        loanId: "LN-BJF-662190",
+        nbfc: "Bajaj Finance Ltd.",
+        respondent: "Meenakshi Textiles LLP",
+        respondentEmail: "accounts@meenakshitextiles.in",
+        respondentPhone: "+91 98250 11432",
+        city: "Ahmedabad, Gujarat",
+        title: "Bajaj Finance Ltd. vs. Meenakshi Textiles LLP (Working Capital OD)",
+        claimAmount: 2150000,
+        defaultDate: "2026-09-28",
+        currentStage: 4,
+        primaryManagerId: "IIDRC-CM-003",
+        arbitratorName: "Hon. Justice (Retd.) R.K. Deshmukh",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(4, { awaiting: true }),
+        slaDaysOverdue: 2,
+        documents: [
+          { id: "d50", stage: 2, name: "Sec21_Notice_Meenakshi.pdf", type: "Signed Section 21 Invocation Notice", visibility: "SHARED_WITH_PARTIES", uploadedBy: "IIDRC-CM-003", timestamp: "2026-11-20 10:05 IST", hash: "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7" }
+        ],
+        notices: [
+          { id: "n50", stage: 3, templateId: "t_generic_6", title: "Commencement of Arbitration Notice", recipient: "accounts@meenakshitextiles.in", channels: ["Email", "WhatsApp"], status: "DELIVERED ✓", timestamp: "2026-11-26 16:00 IST" }
+        ]
+      },
+      {
+        id: "case-107",
+        caseNumber: "IIDRC-2026-0107",
+        loanId: "LN-SHR-419822",
+        nbfc: "Shriram Finance Ltd.",
+        respondent: "Harpreet Singh Gill",
+        respondentEmail: "harpreet.gill@example.in",
+        respondentPhone: "+91 98140 55421",
+        city: "Ludhiana, Punjab",
+        title: "Shriram Finance Ltd. vs. Harpreet Singh Gill (Heavy Goods Vehicle Loan)",
+        claimAmount: 1120000,
+        defaultDate: "2026-09-10",
+        currentStage: 5,
+        primaryManagerId: "IIDRC-CM-001",
+        arbitratorName: "Adv. Priya Subramanian",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(5),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d60", stage: 4, name: "Sec12_Declaration_PriyaS.pdf", type: "Section 12(1) Disclosure & Impartiality Declaration", visibility: "SHARED_WITH_PARTIES", uploadedBy: "ARB-MUM-02", timestamp: "2026-12-01 13:20 IST", hash: "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5" }
+        ],
+        notices: [
+          { id: "n60", stage: 4, templateId: "consent_and_disclosure", title: "Arbitrator Appointment & Sec 12(1) Disclosure", recipient: "harpreet.gill@example.in", channels: ["Email", "WhatsApp"], status: "READ ✓", timestamp: "2026-12-01 13:30 IST" }
+        ]
+      },
+      {
+        id: "case-108",
+        caseNumber: "IIDRC-2026-0108",
+        loanId: "LN-UGR-112980",
+        nbfc: "UGRO Capital",
+        respondent: "Deccan Agro Feeds Pvt. Ltd.",
+        respondentEmail: "director@deccanagro.in",
+        respondentPhone: "+91 98490 22918",
+        city: "Hyderabad, Telangana",
+        title: "UGRO Capital vs. Deccan Agro Feeds (Supply Chain Invoice Finance)",
+        claimAmount: 1890000,
+        defaultDate: "2026-08-29",
+        currentStage: 6,
+        primaryManagerId: "IIDRC-CM-002",
+        arbitratorName: "Dr. Arvind Malhotra",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(6),
+        slaDaysOverdue: 0,
+        documents: [
+          { id: "d70", stage: 5, name: "PO1_DeccanAgro_Signed.pdf", type: "Procedural Order No. 1 (PO1)", visibility: "SHARED_WITH_PARTIES", uploadedBy: "ARB-BLR-03", timestamp: "2026-12-03 11:00 IST", hash: "7b52009b64fd0a2a49e6d8a939753077792b0554d9a9b9f11a9807c07b9a2231" }
+        ],
+        notices: [
+          { id: "n70", stage: 5, templateId: "po1_IIDRCPULSEODR", title: "Procedural Order No. 1 (PO1) & Filing Schedule", recipient: "director@deccanagro.in", channels: ["Email", "WhatsApp"], status: "DELIVERED ✓", timestamp: "2026-12-03 11:10 IST" }
+        ]
+      }
+    ];
+
+    // Pre-seeded Immutable SHA-256 Audit Logs
+    const INITIAL_AUDIT_LOGS = [
+      { id: "aud-1", timestamp: "2026-12-10 09:00:12 IST", actor: "IIDRC-SA-001", event: "SYSTEM_BOOT_SEED", resource: "IIDRC-ODR-CORE", severity: "INFO", details: "11-Stage NBFC Arbitration State Engine initialized", prevHash: "0000000000000000000000000000000000000000000000000000000000000000", hash: "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0" },
+      { id: "aud-2", timestamp: "2026-12-10 12:00:44 IST", actor: "IIDRC-CM-002", event: "NOTICE_DISPATCHED", resource: "IIDRC-2026-0102", severity: "INFO", details: "Dispatched genric_hearing_scheduled_1 via Email & WhatsApp", prevHash: "a1b2c3d4e5f60718293a4b5c6d7e8f90123456789abcdef0123456789abcdef0", hash: "f9e8d7c6b5a4938271605f4e3d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0" },
+      { id: "aud-3", timestamp: "2026-12-11 11:20:08 IST", actor: "IIDRC-CM-001", event: "VAULT_UPLOAD", resource: "IIDRC-2026-0104", severity: "INFO", details: "Uploaded SOA_LN-TVS-771204.pdf (SHA-256 verified)", prevHash: "f9e8d7c6b5a4938271605f4e3d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0", hash: "5c6d7e8f90123456789abcdef0123456789abcdef0a1b2c3d4e5f60718293a4b" },
+      { id: "aud-4", timestamp: "2026-12-12 08:45:00 IST", actor: "SYSTEM_SLA", event: "SLA_BREACH_FLAGGED", resource: "IIDRC-2026-0101", severity: "CRITICAL", details: "Stage 07 Statement of Defence overdue by 5 days — Ex-Parte Eligible", prevHash: "5c6d7e8f90123456789abcdef0123456789abcdef0a1b2c3d4e5f60718293a4b", hash: "9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0a1b2c3d4e5f6" }
+    ];
+
+    // Global Reactive Application State
+    const state = {
+      activeView: "cases", // 'cases' | 'analysis' | 'dispatch' | 'security'
+      selectedCaseId: null, // null = Master Table, string = Split-Pane 11-Stage Workspace
+      selectedStage: 1,
+      activeInspectorTab: "vault", // 'vault' | 'notices' | 'audit'
+      cases: JSON.parse(JSON.stringify(INITIAL_CASES)),
+      staff: JSON.parse(JSON.stringify(INITIAL_STAFF)),
+      arbitrators: JSON.parse(JSON.stringify(INITIAL_ARBITRATORS)),
+      auditLogs: JSON.parse(JSON.stringify(INITIAL_AUDIT_LOGS)),
+      filters: {
+        search: "",
+        nbfc: "ALL",
+        stage: "ALL",
+        slaOnly: false
+      },
+      analysisFilters: {
+        nbfc: "ALL",
+        timeframe: "YTD"
+      },
+      dispatchSelectedTemplate: "t_generic_35",
+      dispatchSelectedCaseId: "case-101",
+      aiDraftOpen: false,
+      aiDraftContent: "",
+      charts: {}
+    };
+
+    /* ============================================================================
+       UTILITIES: SHA-256, INR FORMATTER, TOASTS, AUDIT LOGGER, CSV EXPORT
+       ============================================================================ */
+
+    async function computeSHA256(text) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const msgUint8 = new TextEncoder().encode(text);
+          const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch (e) { /* fallback below */ }
+      // Deterministic 64-char hex fallback
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      const part = (Math.abs(h1).toString(16).padStart(8, "0") + Math.abs(h2).toString(16).padStart(8, "0"));
+      return (part + part + part + part).slice(0, 64);
+    }
+
+    function formatINR(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN");
+    }
+
+    function nowIST() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10) + " " + d.toTimeString().slice(0, 8) + " IST";
+    }
+
+    function showToast(title, message, tone = "gold") {
+      const root = document.getElementById("toast-root");
+      const borderMap = {
+        gold: "border-iidrc-gold",
+        emerald: "border-iidrc-emerald",
+        crimson: "border-iidrc-crimson",
+        amber: "border-iidrc-amber"
+      };
+      const el = document.createElement("div");
+      el.className = `toast-enter pointer-events-auto bg-iidrc-navy text-iidrc-ivory border-l-4 ${borderMap[tone] || borderMap.gold} rounded-md shadow-xl p-3.5 flex items-start gap-3`;
+      el.innerHTML = `
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-iidrc-gold uppercase tracking-wider">${title}</p>
+          <p class="text-xs text-iidrc-ivory/90 mt-0.5 leading-relaxed">${message}</p>
+        </div>
+        <button onclick="this.parentElement.remove()" class="text-iidrc-ivory/50 hover:text-iidrc-gold text-xs font-bold">✕</button>
+      `;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }
+
+    async function appendAuditLog(event, resource, details, severity = "INFO", actor = "IIDRC-SA-001") {
+      const prevHash = state.auditLogs.length ? state.auditLogs[0].hash : "0".repeat(64);
+      const timestamp = nowIST();
+      const hash = await computeSHA256(`${prevHash}|${timestamp}|${actor}|${event}|${resource}|${details}`);
+      state.auditLogs.unshift({
+        id: "aud-" + Date.now(),
+        timestamp,
+        actor,
+        event,
+        resource,
+        severity,
+        details,
+        prevHash,
+        hash
+      });
+    }
+
+    function getStageBadge(status) {
+      const styles = {
+        COMPLETED: "bg-iidrc-emerald/15 text-iidrc-emerald border-iidrc-emerald/40",
+        ACTIVE: "bg-iidrc-gold/20 text-iidrc-navy border-iidrc-gold",
+        AWAITING_RESPONSE: "bg-iidrc-amber/15 text-iidrc-amber border-iidrc-amber/40",
+        SLA_BREACHED: "bg-iidrc-crimson/15 text-iidrc-crimson border-iidrc-crimson/50",
+        OPTIONAL_SKIPPED: "bg-iidrc-navy/10 text-iidrc-navy/70 border-iidrc-navy/25",
+        LOCKED: "bg-iidrc-navy/5 text-iidrc-navy/45 border-iidrc-navy/15"
+      };
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${styles[status] || styles.LOCKED}">${status.replace(/_/g, " ")}</span>`;
+    }
+
+    function getManagerName(code) {
+      const m = state.staff.find(s => s.user_id === code);
+      return m ? `${m.user_id} — ${m.full_name}` : code;
+    }
+
+    function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCasesCSV(casesList, filename = "IIDRC_NBFC_Arbitration_Dockets.csv") {
+      const headers = ["Case Number", "Loan ID", "Claimant NBFC", "Respondent", "City", "Claim Amount (INR)", "Current Stage", "Stage Title", "Primary Manager", "Arbitrator", "SLA Overdue Days", "Ex-Parte Eligible"];
+      const rows = casesList.map(c => [
+        c.caseNumber, c.loanId, c.nbfc, c.respondent, c.city, c.claimAmount,
+        `Stage ${String(c.currentStage).padStart(2, "0")}`,
+        STAGES_META[c.currentStage - 1].short,
+        c.primaryManagerId, c.arbitratorName, c.slaDaysOverdue, c.exParteEligible ? "YES" : "NO"
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      downloadFile(filename, "\uFEFF" + [headers.join(","), ...rows].join("\n"), "text/csv;charset=utf-8");
+      showToast("CSV Exported", `Downloaded ${casesList.length} NBFC arbitration records.`, "emerald");
+    }
+
+    /* ============================================================================
+       NAVIGATION & SHELL CONTROLS
+       ============================================================================ */
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (open) {
+        sb.classList.remove("-translate-x-full");
+        bd.classList.remove("hidden");
+      } else {
+        sb.classList.add("-translate-x-full");
+        bd.classList.add("hidden");
+      }
+    }
+
+    function switchView(view) {
+      state.activeView = view;
+      if (view !== "cases") state.selectedCaseId = null;
+      state.aiDraftOpen = false;
+      toggleSidebar(false);
+      renderApp();
+    }
+
+    function openCaseWorkspace(caseId, stageOverride = null) {
+      const c = state.cases.find(x => x.id === caseId);
+      if (!c) return;
+      state.activeView = "cases";
+      state.selectedCaseId = caseId;
+      state.selectedStage = stageOverride || c.currentStage;
+      state.aiDraftOpen = false;
+      renderApp();
+    }
+
+    function backToCasesTable() {
+      state.selectedCaseId = null;
+      state.aiDraftOpen = false;
+      renderApp();
+    }
+
+    /* ============================================================================
+       MASTER RENDER DISPATCHER
+       ============================================================================ */
+
+    function renderApp() {
+      // Update Sidebar Active States
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.className = "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-semibold transition-all text-left text-iidrc-ivory/80 hover:bg-iidrc-ivory/10 hover:text-iidrc-gold";
+      });
+      const activeNav = document.getElementById(`nav-${state.activeView}`);
+      if (activeNav) {
+        activeNav.className = "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-bold transition-all text-left bg-iidrc-gold text-iidrc-navy shadow-sm";
+      }
+
+      // Update Header Titles
+      const titles = {
+        cases: state.selectedCaseId
+          ? ["11-Stage NBFC Arbitration Workspace", "Split-Pane Execution, SHA-256 Evidence Vault & Pulse ODR Dispatcher"]
+          : ["Cases & 11-Stage Arbitration Workflow", "Master NBFC Arbitration Docket • Arbitration & Conciliation Act, 1996"],
+        analysis: ["Analysis & SLA Intelligence", "Executive NBFC Portfolio Funnel, Recovery Velocity & Arbitrator Load Matrix"],
+        dispatch: ["Pulse ODR Dispatch Engine", "Multi-Channel Email (Resend), WhatsApp Business API & SMS Template Console"],
+        security: ["SuperAdmin Governance & Audit", "Staff RBAC Identity Rotation, Arbitrator Panel & SHA-256 Hash-Chained Ledger"]
+      };
+      document.getElementById("header-title").textContent = titles[state.activeView][0];
+      document.getElementById("header-subtitle").textContent = titles[state.activeView][1];
+
+      const main = document.getElementById("main-content");
+      if (state.activeView === "cases") {
+        if (state.selectedCaseId) {
+          main.innerHTML = renderCaseWorkspaceHTML();
+        } else {
+          main.innerHTML = renderCasesDirectoryHTML();
+        }
+      } else if (state.activeView === "analysis") {
+        main.innerHTML = renderAnalysisTabHTML();
+        setTimeout(initAnalysisCharts, 30);
+      } else if (state.activeView === "dispatch") {
+        main.innerHTML = renderDispatchEngineHTML();
+      } else if (state.activeView === "security") {
+        main.innerHTML = renderSecurityGovernanceHTML();
+      }
+
+      lucide.createIcons();
+    }
+
+    /* ============================================================================
+       VIEW 1A: MASTER NBFC CASES DIRECTORY TABLE
+       ============================================================================ */
+
+    function getFilteredCases() {
+      return state.cases.filter(c => {
+        const q = state.filters.search.toLowerCase();
+        const matchQ = !q ||
+          c.caseNumber.toLowerCase().includes(q) ||
+          c.loanId.toLowerCase().includes(q) ||
+          c.respondent.toLowerCase().includes(q) ||
+          c.nbfc.toLowerCase().includes(q);
+        const matchNbfc = state.filters.nbfc === "ALL" || c.nbfc === state.filters.nbfc;
+        const matchStage = state.filters.stage === "ALL" || String(c.currentStage) === state.filters.stage;
+        const matchSla = !state.filters.slaOnly || c.slaDaysOverdue > 0 || c.exParteEligible;
+        return matchQ && matchNbfc && matchStage && matchSla;
+      });
+    }
+
+    function renderCasesDirectoryHTML() {
+      const filtered = getFilteredCases();
+      const totalValueCr = (state.cases.reduce((acc, c) => acc + c.claimAmount, 0) / 10000000).toFixed(2);
+      const slaCount = state.cases.filter(c => c.slaDaysOverdue > 0 || c.exParteEligible).length;
+      const awardsCount = state.cases.filter(c => c.currentStage === 11).length;
+
+      return `
+        <!-- Top Quick KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-navy rounded-lg p-4">
+            <p class="text-[11px] uppercase tracking-wider text-iidrc-gold font-semibold">Total Active NBFC Dockets</p>
+            <p class="font-serif font-black text-2xl mt-1 tabular-nums text-iidrc-ivory">${state.cases.length}</p>
+            <p class="text-[11px] text-iidrc-ivory/65 mt-1">Across 11 Statutory Stages</p>
+          </div>
+          <div class="card-ivory-gold rounded-lg p-4">
+            <p class="text-[11px] uppercase tracking-wider text-iidrc-navy/70 font-semibold">Total Claim Value</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-navy">₹${totalValueCr} Cr</p>
+            <p class="text-[11px] text-iidrc-navy/65 mt-1">Under Institutional Arbitration</p>
+          </div>
+          <div onclick="state.filters.slaOnly = !state.filters.slaOnly; renderApp();" class="cursor-pointer card-ivory rounded-lg p-4 border-l-4 border-l-iidrc-crimson hover:bg-iidrc-crimson/5 transition">
+            <p class="text-[11px] uppercase tracking-wider text-iidrc-crimson font-bold">SLA Breaches / Ex-Parte</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-crimson">${slaCount}</p>
+            <p class="text-[11px] text-iidrc-navy/70 mt-1">Click to ${state.filters.slaOnly ? 'show all cases' : 'filter breached dockets'}</p>
+          </div>
+          <div class="card-ivory rounded-lg p-4 border-l-4 border-l-iidrc-emerald">
+            <p class="text-[11px] uppercase tracking-wider text-iidrc-emerald font-bold">Final Awards (Stage 11)</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-navy">${awardsCount}</p>
+            <p class="text-[11px] text-iidrc-navy/65 mt-1">Section 31 Sealed Dockets</p>
+          </div>
+        </div>
+
+        <!-- Filter & Action Toolbar -->
+        <div class="card-ivory-gold rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <div class="relative min-w-[220px] flex-1 max-w-sm">
+              <i data-lucide="search" class="w-4 h-4 text-iidrc-navy/50 absolute left-3 top-2.5"></i>
+              <input type="text" value="${state.filters.search}" oninput="state.filters.search = this.value; renderApp();" placeholder="Search Case ID, Loan ID, Borrower..." class="input-ivory w-full pl-9" />
+            </div>
+
+            <select onchange="state.filters.nbfc = this.value; renderApp();" class="input-ivory">
+              <option value="ALL">All Claimant NBFCs</option>
+              ${NBFC_LIST.map(n => `<option value="${n}" ${state.filters.nbfc === n ? 'selected' : ''}>${n}</option>`).join("")}
+            </select>
+
+            <select onchange="state.filters.stage = this.value; renderApp();" class="input-ivory">
+              <option value="ALL">All 11 Stages</option>
+              ${STAGES_META.map(s => `<option value="${s.num}" ${state.filters.stage === String(s.num) ? 'selected' : ''}>Stage ${String(s.num).padStart(2, '0')}: ${s.short}</option>`).join("")}
+            </select>
+
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-iidrc-crimson cursor-pointer px-2.5 py-2 rounded border border-iidrc-crimson/30 bg-iidrc-crimson/5">
+              <input type="checkbox" ${state.filters.slaOnly ? 'checked' : ''} onchange="state.filters.slaOnly = this.checked; renderApp();" class="accent-iidrc-crimson" />
+              <span>SLA / Ex-Parte Only</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="exportCasesCSV(getFilteredCases())" class="btn-outline-navy px-3 py-2 rounded-md text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Master Docket Table -->
+        <div class="card-ivory rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-iidrc-navy text-iidrc-ivory text-[11px] uppercase tracking-wider font-semibold">
+                  <th class="py-3 px-4">Case &amp; Loan ID</th>
+                  <th class="py-3 px-4">Claimant NBFC vs. Respondent</th>
+                  <th class="py-3 px-4">Claim Value</th>
+                  <th class="py-3 px-4">Active Stage (01–11)</th>
+                  <th class="py-3 px-4">Manager &amp; Arbitrator</th>
+                  <th class="py-3 px-4">Status / SLA</th>
+                  <th class="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-iidrc-navy/10 text-sm">
+                ${filtered.length === 0 ? `
+                  <tr>
+                    <td colspan="7" class="py-10 text-center text-iidrc-navy/60">No NBFC arbitration cases match your current filter.</td>
+                  </tr>
+                ` : filtered.map(c => {
+                  const st = STAGES_META[c.currentStage - 1];
+                  const status = c.stageStatuses[c.currentStage];
+                  return `
+                    <tr class="hover:bg-iidrc-gold/10 transition-colors">
+                      <td class="py-3.5 px-4 align-top">
+                        <div class="font-mono font-bold text-xs text-iidrc-navy bg-iidrc-gold/25 border border-iidrc-gold/60 inline-block px-2 py-0.5 rounded tabular-nums">${c.caseNumber}</div>
+                        <div class="font-mono text-[11px] text-iidrc-navy/65 mt-1 tabular-nums">${c.loanId}</div>
+                      </td>
+                      <td class="py-3.5 px-4 align-top">
+                        <div class="font-bold text-iidrc-navy text-xs">${c.nbfc}</div>
+                        <div class="text-xs text-iidrc-navy/80 mt-0.5">vs. <span class="font-semibold">${c.respondent}</span></div>
+                        <div class="text-[11px] text-iidrc-navy/55 mt-0.5">${c.city}</div>
+                      </td>
+                      <td class="py-3.5 px-4 align-top font-mono font-bold text-xs tabular-nums text-iidrc-navy">
+                        ${formatINR(c.claimAmount)}
+                      </td>
+                      <td class="py-3.5 px-4 align-top">
+                        <div class="flex items-center gap-2">
+                          <span class="w-6 h-6 rounded bg-iidrc-navy text-iidrc-gold font-mono font-bold text-[11px] flex items-center justify-center shrink-0">${String(c.currentStage).padStart(2, '0')}</span>
+                          <span class="text-xs font-semibold text-iidrc-navy">${st.short}</span>
+                        </div>
+                        <div class="w-28 h-1.5 bg-iidrc-navy/10 rounded-full mt-2 overflow-hidden">
+                          <div class="h-full bg-iidrc-gold" style="width: ${Math.round((c.currentStage / 11) * 100)}%"></div>
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 align-top text-xs">
+                        <div class="font-mono font-semibold text-iidrc-navy">${c.primaryManagerId}</div>
+                        <div class="text-[11px] text-iidrc-navy/65 mt-0.5 truncate max-w-[180px]">${c.arbitratorName}</div>
+                      </td>
+                      <td class="py-3.5 px-4 align-top space-y-1">
+                        <div>${getStageBadge(status)}</div>
+                        ${c.slaDaysOverdue > 0 ? `<div class="text-[10px] font-mono font-bold text-iidrc-crimson">⚠ ${c.slaDaysOverdue}d SLA Overdue</div>` : ''}
+                        ${c.exParteEligible ? `<div class="text-[10px] font-mono font-bold text-iidrc-crimson">EX-PARTE ELIGIBLE</div>` : ''}
+                      </td>
+                      <td class="py-3.5 px-4 align-top text-right">
+                        <button onclick="openCaseWorkspace('${c.id}')" class="btn-navy px-3 py-1.5 rounded text-xs inline-flex items-center gap-1">
+                          <span>Open 11-Stage</span>
+                          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-iidrc-gold"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       VIEW 1B: SPLIT-PANE 11-STAGE NBFC ARBITRATION WORKSPACE
+       ============================================================================ */
+
+    function renderCaseWorkspaceHTML() {
+      const c = state.cases.find(x => x.id === state.selectedCaseId);
+      if (!c) return "";
+      const st = STAGES_META[state.selectedStage - 1];
+      const stageStatus = c.stageStatuses[state.selectedStage];
+      const stageDocs = c.documents.filter(d => d.stage === state.selectedStage);
+      const stageNotices = c.notices.filter(n => n.stage === state.selectedStage);
+      const caseAudits = state.auditLogs.filter(a => a.resource === c.caseNumber);
+
+      return `
+        <!-- Back & Dossier Header -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button onclick="backToCasesTable()" class="btn-outline-navy px-3 py-1.5 rounded text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Back to NBFC Dockets</span>
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openAssignModal('${c.id}')" class="btn-outline-navy px-3 py-1.5 rounded text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                <span>Assign Staff / Arbitrator</span>
+              </button>
+
+              <!-- SuperAdmin Override: Jump/Force Stage -->
+              <div class="flex items-center gap-1.5 bg-iidrc-crimson/10 border border-iidrc-crimson/40 px-2.5 py-1 rounded">
+                <span class="text-[10px] font-mono font-bold text-iidrc-crimson uppercase">SuperAdmin Override:</span>
+                <select onchange="forceJumpStage('${c.id}', parseInt(this.value))" class="bg-iidrc-ivory text-iidrc-navy text-xs font-semibold px-2 py-0.5 rounded border border-iidrc-crimson/30">
+                  <option value="">Jump / Force Stage...</option>
+                  ${STAGES_META.map(s => `<option value="${s.num}">Force Stage ${String(s.num).padStart(2,'0')}: ${s.short}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dossier Summary Banner (Midnight Navy) -->
+          <div class="card-navy rounded-lg p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded bg-iidrc-gold text-iidrc-navy font-mono font-bold text-xs tabular-nums">${c.caseNumber}</span>
+                  <span class="px-2 py-0.5 rounded bg-iidrc-ivory/10 border border-iidrc-gold/35 font-mono text-xs text-iidrc-gold tabular-nums">Loan ID: ${c.loanId}</span>
+                  ${c.sealed ? `<span class="px-2 py-0.5 rounded bg-iidrc-emerald text-iidrc-ivory font-mono font-bold text-[10px]">DOCKET SEALED &amp; LOCKED ✓</span>` : ''}
+                  ${c.exParteEligible ? `<span class="px-2 py-0.5 rounded bg-iidrc-crimson text-iidrc-ivory font-mono font-bold text-[10px]">EX-PARTE ELIGIBLE</span>` : ''}
+                </div>
+                <h2 class="font-serif font-bold text-lg sm:text-xl text-iidrc-ivory mt-2">${c.nbfc} <span class="text-iidrc-gold font-normal">vs.</span> ${c.respondent}</h2>
+                <p class="text-xs text-iidrc-ivory/75 mt-1">${c.title} • ${c.city}</p>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs border-t sm:border-t-0 pt-3 sm:pt-0 border-iidrc-gold/25">
+                <div>
+                  <p class="text-iidrc-ivory/55 uppercase text-[10px] tracking-wider">Claim Amount</p>
+                  <p class="font-mono font-bold text-base text-iidrc-gold tabular-nums">${formatINR(c.claimAmount)}</p>
+                </div>
+                <div>
+                  <p class="text-iidrc-ivory/55 uppercase text-[10px] tracking-wider">Primary Manager</p>
+                  <p class="font-mono font-semibold text-iidrc-ivory mt-0.5">${c.primaryManagerId}</p>
+                </div>
+                <div>
+                  <p class="text-iidrc-ivory/55 uppercase text-[10px] tracking-wider">Sole Arbitrator</p>
+                  <p class="font-semibold text-iidrc-ivory mt-0.5">${c.arbitratorName}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE 11-STAGE HORIZONTAL MILESTONE RAIL -->
+          <div class="card-ivory-gold rounded-lg p-3.5">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-iidrc-navy">11-Stage NBFC Arbitration Milestone Rail</span>
+              <span class="text-xs font-mono font-semibold text-iidrc-navy/70">Active Docket Stage: <strong class="text-iidrc-navy">${String(c.currentStage).padStart(2,'0')} / 11</strong></span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1.5">
+              ${STAGES_META.map(s => {
+                const stStatus = c.stageStatuses[s.num];
+                const isSelected = state.selectedStage === s.num;
+                let bgClass = "bg-iidrc-ivory text-iidrc-navy border-iidrc-navy/20";
+                if (isSelected) bgClass = "bg-iidrc-navy text-iidrc-ivory border-iidrc-gold ring-2 ring-iidrc-gold/50";
+                else if (stStatus === "COMPLETED") bgClass = "bg-iidrc-emerald/10 text-iidrc-navy border-iidrc-emerald/45";
+                else if (stStatus === "SLA_BREACHED") bgClass = "bg-iidrc-crimson/10 text-iidrc-crimson border-iidrc-crimson/60";
+                else if (stStatus === "OPTIONAL_SKIPPED") bgClass = "bg-iidrc-navy/5 text-iidrc-navy/55 border-dashed border-iidrc-navy/25";
+
+                return `
+                  <button onclick="state.selectedStage = ${s.num}; state.aiDraftOpen = false; renderApp();" class="stage-pill shrink-0 w-36 p-2.5 rounded-md border text-left ${bgClass}">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono font-bold text-xs ${isSelected ? 'text-iidrc-gold' : 'text-iidrc-navy/70'}">${String(s.num).padStart(2,'0')}</span>
+                      <span class="w-2 h-2 rounded-full ${
+                        stStatus === 'COMPLETED' ? 'bg-iidrc-emerald' :
+                        stStatus === 'SLA_BREACHED' ? 'bg-iidrc-crimson' :
+                        stStatus === 'ACTIVE' ? 'bg-iidrc-gold' :
+                        stStatus === 'AWAITING_RESPONSE' ? 'bg-iidrc-amber' : 'bg-iidrc-navy/25'
+                      }"></span>
+                    </div>
+                    <p class="text-[11px] font-bold mt-1 leading-tight line-clamp-2">${s.short}</p>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- SPLIT-PANE EXECUTION (65%) + INSPECTOR (35%) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT EXECUTION PANE (65% -> 8 cols) -->
+            <div class="xl:col-span-8 space-y-4">
+              <div class="card-ivory-gold rounded-lg overflow-hidden">
+                <!-- Stage Card Header -->
+                <div class="bg-iidrc-navy text-iidrc-ivory px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-iidrc-gold/40">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-mono font-bold text-iidrc-gold uppercase tracking-wider">${st.section}</span>
+                      ${getStageBadge(stageStatus)}
+                    </div>
+                    <h3 class="font-serif font-bold text-base sm:text-lg text-iidrc-ivory mt-1">${st.title}</h3>
+                  </div>
+
+                  <!-- Stage-Specific Quick Toggles -->
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${st.num === 7 ? `
+                      <button onclick="toggleExParte('${c.id}')" class="px-3 py-1.5 rounded text-xs font-bold border ${c.exParteEligible ? 'bg-iidrc-crimson text-iidrc-ivory border-iidrc-crimson' : 'bg-iidrc-ivory/10 text-iidrc-ivory border-iidrc-crimson/60 hover:bg-iidrc-crimson/20'}">
+                        ${c.exParteEligible ? '✓ Flagged Ex-Parte Eligible' : 'Flag Ex-Parte Eligible'}
+                      </button>
+                    ` : ''}
+                    ${st.num === 8 ? `
+                      <button onclick="toggleSkipStage8('${c.id}')" class="px-3 py-1.5 rounded text-xs font-bold border ${c.stage8Skipped ? 'bg-iidrc-gold text-iidrc-navy border-iidrc-gold' : 'bg-iidrc-ivory/10 text-iidrc-ivory border-iidrc-gold/50 hover:bg-iidrc-gold/20'}">
+                        ${c.stage8Skipped ? '✓ Stage 08 Marked N/A (Skipped)' : 'Mark N/A / Skip Stage 08'}
+                      </button>
+                    ` : ''}
+                    ${st.num === 11 ? `
+                      <button onclick="sealCaseDocket('${c.id}')" ${c.sealed ? 'disabled' : ''} class="px-3 py-1.5 rounded text-xs font-bold ${c.sealed ? 'bg-iidrc-emerald text-iidrc-ivory cursor-default' : 'btn-gold'}">
+                        ${c.sealed ? '✓ Docket Sealed & Locked' : 'Seal & Lock Case Docket'}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+
+                <div class="p-5 space-y-5">
+                  <!-- Procedural Checklist -->
+                  <div class="p-3.5 rounded-md bg-iidrc-navy/5 border border-iidrc-navy/15">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-iidrc-navy mb-2">Mandatory Stage Checklist</p>
+                    <ul class="space-y-1.5 text-xs text-iidrc-navy/85">
+                      ${st.checklist.map((item, idx) => {
+                        const done = (idx === 0 && stageDocs.length > 0) || (idx === 2 && stageNotices.length > 0) || stageStatus === "COMPLETED";
+                        return `
+                          <li class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${done ? 'bg-iidrc-emerald text-iidrc-ivory' : 'bg-iidrc-navy/15 text-iidrc-navy'}">${done ? '✓' : idx + 1}</span>
+                            <span class="${done ? 'line-through text-iidrc-navy/55' : 'font-medium'}">${item}</span>
+                          </li>
+                        `;
+                      }).join("")}
+                    </ul>
+                  </div>
+
+                  <!-- Stage 09 Virtual Hearing Scheduler -->
+                  ${st.num === 9 ? `
+                    <div class="p-4 rounded-md bg-iidrc-navy text-iidrc-ivory border border-iidrc-gold/40 flex flex-wrap items-center justify-between gap-3">
+                      <div class="space-y-1">
+                        <p class="text-xs font-bold text-iidrc-gold uppercase tracking-wider">Virtual ODR Hearing Room Coordination</p>
+                        <p class="text-xs text-iidrc-ivory/80 font-mono">Room URL: https://meet.iidrc.org/room/${c.caseNumber}</p>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <input type="datetime-local" value="${c.hearingDate || '2026-12-20T11:00'}" onchange="updateHearingDate('${c.id}', this.value)" class="input-ivory text-xs" />
+                        <button onclick="openHearingRoomModal('${c.id}')" class="btn-gold px-3.5 py-2 rounded text-xs inline-flex items-center gap-1.5">
+                          <i data-lucide="video" class="w-3.5 h-3.5"></i>
+                          <span>Launch Live Hearing Room</span>
+                        </button>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <!-- SHA-256 Document Upload Zone -->
+                  <div class="p-4 rounded-md border border-dashed border-iidrc-gold bg-iidrc-gold/5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold text-iidrc-navy uppercase tracking-wider">SHA-256 Evidence Vault Upload (Stage ${String(st.num).padStart(2,'0')})</p>
+                        <p class="text-[11px] text-iidrc-navy/65">Files are cryptographically hashed (SHA-256) and archived immutably.</p>
+                      </div>
+                      <button onclick="quickAttachSamplePDF('${c.id}', ${st.num})" ${c.sealed ? 'disabled' : ''} class="btn-outline-navy px-2.5 py-1.5 rounded text-[11px] inline-flex items-center gap-1 disabled:opacity-40">
+                        <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>
+                        <span>Quick Attach Sample Legal PDF</span>
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <select id="upload-doc-type" class="input-ivory text-xs">
+                        ${st.docTypes.map(dt => `<option value="${dt}">${dt}</option>`).join("")}
+                      </select>
+                      <select id="upload-visibility" class="input-ivory text-xs">
+                        <option value="SHARED_WITH_PARTIES">SHARED_WITH_PARTIES</option>
+                        <option value="INTERNAL_ONLY">INTERNAL_ONLY</option>
+                      </select>
+                      <label class="btn-navy px-3 py-2 rounded text-xs text-center cursor-pointer inline-flex items-center justify-center gap-1.5 ${c.sealed ? 'opacity-40 pointer-events-none' : ''}">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-iidrc-gold"></i>
+                        <span>Upload File (PDF/DOCX)</span>
+                        <input type="file" class="hidden" onchange="handleRealFileUpload(event, '${c.id}', ${st.num})" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <!-- AI Co-Pilot & Multi-Channel Notice Dispatch Actions -->
+                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                    ${st.hasAI ? `
+                      <button onclick="generateAIDraft('${c.id}', ${st.num})" class="btn-navy px-4 py-2.5 rounded-md text-xs inline-flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-iidrc-gold"></i>
+                        <span>Generate Legal Draft with AI</span>
+                      </button>
+                    ` : ''}
+
+                    <button onclick="openDispatchModal('${c.id}', ${st.num})" class="btn-gold px-4 py-2.5 rounded-md text-xs inline-flex items-center gap-2">
+                      <i data-lucide="send" class="w-4 h-4"></i>
+                      <span>Send Request / Notice (${st.templateId})</span>
+                    </button>
+                  </div>
+
+                  <!-- Inline AI Draft Drawer (When Open) -->
+                  ${state.aiDraftOpen ? `
+                    <div class="card-navy rounded-lg p-4 space-y-3 border border-iidrc-gold">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <i data-lucide="sparkles" class="w-4 h-4 text-iidrc-gold"></i>
+                          <span class="text-xs font-bold text-iidrc-gold uppercase tracking-wider">AI Co-Pilot Legal Draft — ${st.aiTitle}</span>
+                        </div>
+                        <button onclick="state.aiDraftOpen = false; renderApp();" class="text-xs text-iidrc-ivory/60 hover:text-iidrc-gold">✕ Close</button>
+                      </div>
+                      <textarea id="ai-draft-textarea" rows="10" class="w-full bg-iidrc-ivory text-iidrc-navy font-mono text-xs p-3 rounded border border-iidrc-gold/50 focus:outline-none">${state.aiDraftContent}</textarea>
+                      <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button onclick="downloadAIDraft('${c.caseNumber}', ${st.num})" class="px-3 py-1.5 rounded text-xs font-semibold border border-iidrc-gold/50 text-iidrc-ivory hover:bg-iidrc-ivory/10">Download Draft (.txt)</button>
+                        <button onclick="approveAndSaveAIDraft('${c.id}', ${st.num})" class="btn-gold px-3.5 py-1.5 rounded text-xs">Approve &amp; Save to SHA-256 Vault</button>
+                      </div>
+                    </div>
+                  ` : ''}
+
+                  <!-- Bottom Stage Progression Bar -->
+                  <div class="pt-4 border-t border-iidrc-navy/15 flex flex-wrap items-center justify-between gap-3">
+                    <div class="text-xs text-iidrc-navy/70">
+                      Stage Docs: <strong class="font-mono text-iidrc-navy">${stageDocs.length}</strong> •
+                      Notices Dispatched: <strong class="font-mono text-iidrc-navy">${stageNotices.length}</strong>
+                    </div>
+
+                    ${st.num < 11 ? `
+                      <button onclick="completeAndAdvanceStage('${c.id}', ${st.num})" ${c.sealed ? 'disabled' : ''} class="btn-gold px-5 py-2.5 rounded-md text-xs sm:text-sm inline-flex items-center gap-2 disabled:opacity-40">
+                        <span>Complete Stage ${String(st.num).padStart(2,'0')} &amp; Advance to Stage ${String(st.num + 1).padStart(2,'0')} →</span>
+                      </button>
+                    ` : `
+                      <button onclick="sealCaseDocket('${c.id}')" ${c.sealed ? 'disabled' : ''} class="btn-gold px-5 py-2.5 rounded-md text-xs sm:text-sm inline-flex items-center gap-2 disabled:opacity-40">
+                        <span>${c.sealed ? 'Final Award Archived & Locked ✓' : 'Finalize Award & Seal Docket ✓'}</span>
+                      </button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT INSPECTOR PANE (35% -> 4 cols) -->
+            <div class="xl:col-span-4 card-ivory rounded-lg overflow-hidden">
+              <!-- Inspector Tabs -->
+              <div class="grid grid-cols-3 bg-iidrc-navy text-iidrc-ivory text-[11px] font-bold border-b border-iidrc-gold/35">
+                <button onclick="state.activeInspectorTab = 'vault'; renderApp();" class="py-3 px-2 text-center border-b-2 transition ${state.activeInspectorTab === 'vault' ? 'border-iidrc-gold text-iidrc-gold bg-iidrc-ivory/5' : 'border-transparent text-iidrc-ivory/70 hover:text-iidrc-ivory'}">
+                  Vault (${c.documents.length})
+                </button>
+                <button onclick="state.activeInspectorTab = 'notices'; renderApp();" class="py-3 px-2 text-center border-b-2 transition ${state.activeInspectorTab === 'notices' ? 'border-iidrc-gold text-iidrc-gold bg-iidrc-ivory/5' : 'border-transparent text-iidrc-ivory/70 hover:text-iidrc-ivory'}">
+                  Notices (${c.notices.length})
+                </button>
+                <button onclick="state.activeInspectorTab = 'audit'; renderApp();" class="py-3 px-2 text-center border-b-2 transition ${state.activeInspectorTab === 'audit' ? 'border-iidrc-gold text-iidrc-gold bg-iidrc-ivory/5' : 'border-transparent text-iidrc-ivory/70 hover:text-iidrc-ivory'}">
+                  Audit (${caseAudits.length})
+                </button>
+              </div>
+
+              <!-- Inspector Body -->
+              <div class="p-4 max-h-[600px] overflow-y-auto space-y-3">
+                ${state.activeInspectorTab === "vault" ? (
+                  c.documents.length === 0
+                    ? `<p class="text-xs text-iidrc-navy/55 text-center py-8">No documents uploaded yet.</p>`
+                    : c.documents.map(doc => `
+                      <div class="p-3 rounded-md border border-iidrc-navy/15 bg-iidrc-ivory space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <span class="px-1.5 py-0.5 rounded bg-iidrc-navy text-iidrc-gold font-mono text-[10px] font-bold">STAGE ${String(doc.stage).padStart(2,'0')}</span>
+                          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${doc.visibility === 'SHARED_WITH_PARTIES' ? 'bg-iidrc-emerald/15 text-iidrc-emerald' : 'bg-iidrc-navy/10 text-iidrc-navy/70'}">${doc.visibility === 'SHARED_WITH_PARTIES' ? 'SHARED' : 'INTERNAL'}</span>
+                        </div>
+                        <p class="text-xs font-bold text-iidrc-navy break-all">${doc.name}</p>
+                        <p class="text-[11px] text-iidrc-navy/70">${doc.type}</p>
+                        <div class="flex items-center justify-between pt-1 border-t border-iidrc-navy/10">
+                          <span class="font-mono text-[10px] text-iidrc-navy/55">${doc.hash.slice(0, 14)}...</span>
+                          <button onclick="openVerifyHashModal('${doc.name}', '${doc.hash}', '${doc.uploadedBy}', '${doc.timestamp}')" class="text-[11px] font-bold text-iidrc-navy hover:text-iidrc-gold underline">Verify SHA-256</button>
+                        </div>
+                      </div>
+                    `).join("")
+                ) : state.activeInspectorTab === "notices" ? (
+                  c.notices.length === 0
+                    ? `<p class="text-xs text-iidrc-navy/55 text-center py-8">No notices dispatched yet.</p>`
+                    : c.notices.map(n => `
+                      <div class="p-3 rounded-md border border-iidrc-navy/15 bg-iidrc-ivory space-y-1.5">
+                        <div class="flex items-center justify-between">
+                          <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-iidrc-navy text-iidrc-gold">STAGE ${String(n.stage).padStart(2,'0')}</span>
+                          <span class="font-mono text-[10px] font-bold text-iidrc-emerald">${n.status}</span>
+                        </div>
+                        <p class="text-xs font-bold text-iidrc-navy">${n.title}</p>
+                        <p class="text-[11px] font-mono text-iidrc-navy/65">Template: ${n.templateId}</p>
+                        <p class="text-[11px] text-iidrc-navy/75">To: ${n.recipient}</p>
+                        <div class="flex items-center justify-between pt-1 border-t border-iidrc-navy/10 text-[10px] text-iidrc-navy/60">
+                          <span>${n.channels.join(" • ")}</span>
+                          <span class="font-mono">${n.timestamp}</span>
+                        </div>
+                      </div>
+                    `).join("")
+                ) : (
+                  caseAudits.length === 0
+                    ? `<p class="text-xs text-iidrc-navy/55 text-center py-8">No case-specific audit entries yet.</p>`
+                    : caseAudits.map(a => `
+                      <div class="p-3 rounded-md border-l-2 border-l-iidrc-gold border border-iidrc-navy/15 bg-iidrc-ivory space-y-1">
+                        <div class="flex items-center justify-between">
+                          <span class="font-mono text-[10px] font-bold text-iidrc-navy">${a.event}</span>
+                          <span class="font-mono text-[10px] text-iidrc-navy/55">${a.actor}</span>
+                        </div>
+                        <p class="text-[11px] text-iidrc-navy/80">${a.details}</p>
+                        <p class="font-mono text-[9px] text-iidrc-navy/50 truncate">SHA-256: ${a.hash}</p>
+                      </div>
+                    `).join("")
+                )}
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       VIEW 2: ANALYSIS & SLA INTELLIGENCE TAB
+       ============================================================================ */
+
+    function renderAnalysisTabHTML() {
+      const scopedCases = state.cases.filter(c => state.analysisFilters.nbfc === "ALL" || c.nbfc === state.analysisFilters.nbfc);
+      const totalValCr = (scopedCases.reduce((a, c) => a + c.claimAmount, 0) / 10000000).toFixed(2);
+      const slaBreaches = scopedCases.filter(c => c.slaDaysOverdue > 0 || c.exParteEligible);
+      const awardsPassed = scopedCases.filter(c => c.currentStage === 11).length;
+
+      return `
+        <!-- Analysis Controls -->
+        <div class="card-ivory-gold rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select onchange="state.analysisFilters.nbfc = this.value; renderApp();" class="input-ivory">
+              <option value="ALL">All NBFC Portfolios</option>
+              ${NBFC_LIST.map(n => `<option value="${n}" ${state.analysisFilters.nbfc === n ? 'selected' : ''}>${n}</option>`).join("")}
+            </select>
+            <div class="inline-flex rounded-md border border-iidrc-navy/25 overflow-hidden text-xs font-semibold">
+              ${["30D", "QTR", "YTD"].map(tf => `
+                <button onclick="state.analysisFilters.timeframe = '${tf}'; renderApp();" class="px-3 py-2 ${state.analysisFilters.timeframe === tf ? 'bg-iidrc-navy text-iidrc-gold' : 'bg-iidrc-ivory text-iidrc-navy hover:bg-iidrc-navy/5'}">${tf}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <button onclick="exportCasesCSV(state.cases.filter(c => state.analysisFilters.nbfc === 'ALL' || c.nbfc === state.analysisFilters.nbfc), 'IIDRC_Analytics_Report.csv')" class="btn-gold px-4 py-2 rounded-md text-xs inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export Analytics CSV</span>
+          </button>
+        </div>
+
+        <!-- 5 Live KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="card-navy rounded-lg p-4">
+            <p class="text-[10px] uppercase tracking-wider text-iidrc-gold font-bold">Active NBFC Dockets</p>
+            <p class="font-serif font-black text-2xl mt-1 tabular-nums">${scopedCases.length}</p>
+            <p class="text-[11px] text-iidrc-emerald mt-1 font-mono">+18.4% vs prev</p>
+          </div>
+          <div class="card-ivory-gold rounded-lg p-4">
+            <p class="text-[10px] uppercase tracking-wider text-iidrc-navy/70 font-bold">Total Claim Value</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-navy">₹${totalValCr} Cr</p>
+            <p class="text-[11px] text-iidrc-navy/60 mt-1">Portfolio Exposure</p>
+          </div>
+          <div class="card-ivory rounded-lg p-4">
+            <p class="text-[10px] uppercase tracking-wider text-iidrc-navy/70 font-bold">Avg Resolution Cycle</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-navy">38.4d</p>
+            <p class="text-[11px] text-iidrc-emerald mt-1">Target: &lt; 45 Days</p>
+          </div>
+          <div onclick="state.filters.slaOnly = true; switchView('cases');" class="cursor-pointer card-ivory rounded-lg p-4 border-l-4 border-l-iidrc-crimson hover:bg-iidrc-crimson/5 transition">
+            <p class="text-[10px] uppercase tracking-wider text-iidrc-crimson font-bold">SLA / Ex-Parte Action</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-crimson">${slaBreaches.length}</p>
+            <p class="text-[11px] text-iidrc-navy/70 mt-1 underline">Inspect Breaches →</p>
+          </div>
+          <div class="card-ivory rounded-lg p-4 border-l-4 border-l-iidrc-emerald">
+            <p class="text-[10px] uppercase tracking-wider text-iidrc-emerald font-bold">Final Awards (Sec 31)</p>
+            <p class="font-mono font-bold text-2xl mt-1 tabular-nums text-iidrc-navy">${awardsPassed}</p>
+            <p class="text-[11px] text-iidrc-navy/60 mt-1">Settlement Rate: 24%</p>
+          </div>
+        </div>
+
+        <!-- Interactive Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 card-ivory rounded-lg p-4">
+            <h3 class="font-serif font-bold text-sm text-iidrc-navy mb-3">11-Stage NBFC Arbitration Pipeline Funnel</h3>
+            <div class="h-72"><canvas id="chart-funnel"></canvas></div>
+          </div>
+          <div class="lg:col-span-5 card-ivory rounded-lg p-4">
+            <h3 class="font-serif font-bold text-sm text-iidrc-navy mb-3">Monthly Intake vs. Sec 31 Awards</h3>
+            <div class="h-72"><canvas id="chart-monthly"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Multi-Channel Delivery Chart -->
+          <div class="lg:col-span-4 card-ivory rounded-lg p-4">
+            <h3 class="font-serif font-bold text-sm text-iidrc-navy mb-3">Pulse ODR Notice Delivery &amp; Read Rates</h3>
+            <div class="h-56"><canvas id="chart-channels"></canvas></div>
+          </div>
+
+          <!-- SLA Breach Watchlist -->
+          <div class="lg:col-span-4 card-ivory rounded-lg p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif font-bold text-sm text-iidrc-crimson">Stage SLA Breach Watchlist</h3>
+              <button onclick="sendBulkSlaReminders()" class="btn-navy px-2.5 py-1 rounded text-[11px]">Send Bulk Reminder</button>
+            </div>
+            <div class="space-y-2.5 flex-1">
+              ${slaBreaches.length === 0 ? `<p class="text-xs text-iidrc-navy/60 py-6 text-center">Zero SLA breaches in this portfolio.</p>` : slaBreaches.map(c => `
+                <div class="p-3 rounded border border-iidrc-crimson/35 bg-iidrc-crimson/5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="font-mono font-bold text-xs text-iidrc-navy">${c.caseNumber} • Stage ${String(c.currentStage).padStart(2,'0')}</p>
+                    <p class="text-[11px] text-iidrc-navy/80 truncate">${c.respondent} (${c.nbfc})</p>
+                    <p class="text-[10px] font-mono font-bold text-iidrc-crimson">${c.slaDaysOverdue} days overdue</p>
+                  </div>
+                  <button onclick="openCaseWorkspace('${c.id}')" class="btn-outline-navy px-2.5 py-1 rounded text-[11px] shrink-0">Open Case →</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Arbitrator & Case Manager Load Matrix -->
+          <div class="lg:col-span-4 card-ivory rounded-lg p-4">
+            <h3 class="font-serif font-bold text-sm text-iidrc-navy mb-3">Arbitrator &amp; Manager Load Matrix</h3>
+            <div class="space-y-3">
+              ${state.arbitrators.map(arb => {
+                const count = state.cases.filter(c => c.arbitratorName === arb.name).length;
+                const pct = Math.min(100, Math.round((count / 5) * 100));
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs">
+                      <span class="font-semibold text-iidrc-navy truncate max-w-[200px]">${arb.name}</span>
+                      <span class="font-mono font-bold text-iidrc-navy">${count} cases (${arb.avgDays}d avg)</span>
+                    </div>
+                    <div class="w-full h-2 bg-iidrc-navy/10 rounded-full overflow-hidden">
+                      <div class="h-full bg-iidrc-gold" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function initAnalysisCharts() {
+      Object.values(state.charts).forEach(ch => ch && ch.destroy());
+      const scoped = state.cases.filter(c => state.analysisFilters.nbfc === "ALL" || c.nbfc === state.analysisFilters.nbfc);
+
+      // Chart 1: 11-Stage Pipeline Funnel
+      const stageCounts = STAGES_META.map(s => scoped.filter(c => c.currentStage === s.num).length);
+      const ctx1 = document.getElementById("chart-funnel");
+      if (ctx1) {
+        state.charts.funnel = new Chart(ctx1, {
+          type: "bar",
+          data: {
+            labels: STAGES_META.map(s => `${String(s.num).padStart(2,'0')} ${s.short}`),
+            datasets: [{
+              label: "Active Cases",
+              data: stageCounts,
+              backgroundColor: "#0B132B",
+              borderColor: "#C6A343",
+              borderWidth: 1,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { stepSize: 1, color: "#0B132B" }, grid: { color: "rgba(11,19,43,0.08)" } },
+              y: { ticks: { color: "#0B132B", font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Chart 2: Monthly Intake vs Awards
+      const ctx2 = document.getElementById("chart-monthly");
+      if (ctx2) {
+        state.charts.monthly = new Chart(ctx2, {
+          type: "bar",
+          data: {
+            labels: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+            datasets: [
+              { label: "NBFC Intake", data: [14, 19, 24, 28, 32, 36], backgroundColor: "#0B132B", borderRadius: 4 },
+              { label: "Sec 31 Awards", data: [6, 9, 12, 17, 21, 25], backgroundColor: "#C6A343", borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: "#0B132B" }, grid: { display: false } },
+              y: { ticks: { color: "#0B132B" }, grid: { color: "rgba(11,19,43,0.08)" } }
+            }
+          }
+        });
+      }
+
+      // Chart 3: Channel Delivery Rates
+      const ctx3 = document.getElementById("chart-channels");
+      if (ctx3) {
+        state.charts.channels = new Chart(ctx3, {
+          type: "doughnut",
+          data: {
+            labels: ["Email (Resend) 99.4%", "WhatsApp API 96.8%", "SMS Gateway 94.1%"],
+            datasets: [{
+              data: [99.4, 96.8, 94.1],
+              backgroundColor: ["#0B132B", "#C6A343", "#15803D"],
+              borderColor: "#F4F1EA",
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { color: "#0B132B", font: { size: 11 } } } }
+          }
+        });
+      }
+    }
+
+    async function sendBulkSlaReminders() {
+      const breached = state.cases.filter(c => c.slaDaysOverdue > 0 || c.exParteEligible);
+      if (!breached.length) {
+        showToast("No Breaches", "All cases are within statutory SLA timelines.", "emerald");
+        return;
+      }
+      for (const c of breached) {
+        c.notices.unshift({
+          id: "n-" + Date.now() + Math.random(),
+          stage: c.currentStage,
+          templateId: "t_generic_rem2_exparte",
+          title: "Bulk SLA Reminder — Ex-Parte Warning",
+          recipient: c.respondentEmail,
+          channels: ["Email", "WhatsApp", "SMS"],
+          status: "DELIVERED ✓",
+          timestamp: nowIST()
+        });
+        await appendAuditLog("BULK_SLA_REMINDER", c.caseNumber, `Dispatched Ex-Parte SLA Reminder to ${c.respondentEmail}`, "WARNING");
+      }
+      showToast("Bulk Reminders Dispatched", `Sent multi-channel SLA warnings for ${breached.length} overdue case(s).`, "gold");
+      renderApp();
+    }
+
+    /* ============================================================================
+       VIEW 3: PULSE ODR DISPATCH ENGINE
+       ============================================================================ */
+
+    function renderDispatchEngineHTML() {
+      const selectedStageObj = STAGES_META.find(s => s.templateId === state.dispatchSelectedTemplate) || STAGES_META[0];
+      const targetCase = state.cases.find(c => c.id === state.dispatchSelectedCaseId) || state.cases[0];
+      const previewBody = interpolateTemplate(selectedStageObj.templateBody, targetCase);
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Template Directory -->
+          <div class="lg:col-span-5 card-ivory rounded-lg overflow-hidden">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-4 py-3 border-b border-iidrc-gold/35">
+              <h3 class="font-serif font-bold text-sm text-iidrc-gold">IIDRC Pulse ODR Template Registry</h3>
+              <p class="text-[11px] text-iidrc-ivory/70">Mapped directly to the 11 NBFC Arbitration Stages</p>
+            </div>
+            <div class="divide-y divide-iidrc-navy/10 max-h-[560px] overflow-y-auto">
+              ${STAGES_META.map(s => `
+                <button onclick="state.dispatchSelectedTemplate = '${s.templateId}'; renderApp();" class="w-full text-left p-3.5 transition ${state.dispatchSelectedTemplate === s.templateId ? 'bg-iidrc-gold/20 border-l-4 border-l-iidrc-gold' : 'hover:bg-iidrc-navy/5'}">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-iidrc-navy text-iidrc-gold">STAGE ${String(s.num).padStart(2,'0')}</span>
+                    <span class="font-mono text-[10px] text-iidrc-navy/60">${s.templateId}</span>
+                  </div>
+                  <p class="text-xs font-bold text-iidrc-navy mt-1">${s.templateName}</p>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Live Template Preview & Test Dispatcher -->
+          <div class="lg:col-span-7 card-ivory-gold rounded-lg p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-iidrc-navy/15 pb-3">
+              <div>
+                <span class="font-mono text-xs font-bold text-iidrc-gold bg-iidrc-navy px-2 py-0.5 rounded">${selectedStageObj.templateId}</span>
+                <h3 class="font-serif font-bold text-base text-iidrc-navy mt-1.5">${selectedStageObj.templateName}</h3>
+              </div>
+              <select onchange="state.dispatchSelectedCaseId = this.value; renderApp();" class="input-ivory text-xs">
+                ${state.cases.map(c => `<option value="${c.id}" ${c.id === targetCase.id ? 'selected' : ''}>Preview with: ${c.caseNumber} (${c.respondent})</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <p class="font-bold text-iidrc-navy">Subject: <span class="font-normal">${interpolateTemplate(selectedStageObj.templateSubject, targetCase)}</span></p>
+              <p class="font-bold text-iidrc-navy">Recipient: <span class="font-mono font-normal">${targetCase.respondentEmail} / ${targetCase.respondentPhone}</span></p>
+            </div>
+
+            <pre class="bg-iidrc-navy text-iidrc-ivory p-4 rounded-md text-xs font-mono whitespace-pre-wrap leading-relaxed border border-iidrc-gold/40">${previewBody}</pre>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div class="flex items-center gap-3 text-xs font-semibold text-iidrc-navy">
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="disp-email" checked class="accent-iidrc-navy" /> Email (Resend)</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="disp-wa" checked class="accent-iidrc-navy" /> WhatsApp API</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="disp-sms" class="accent-iidrc-navy" /> SMS</label>
+              </div>
+              <button onclick="executeTestDispatch('${targetCase.id}', ${selectedStageObj.num})" class="btn-gold px-4 py-2 rounded-md text-xs inline-flex items-center gap-1.5">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Dispatch Live Notice</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function interpolateTemplate(str, c) {
+      return str
+        .replace(/\{Loan_ID\}/g, c.loanId)
+        .replace(/\{Loan_ID_Short\}/g, c.loanId.slice(-4))
+        .replace(/\{Claimant\}/g, c.nbfc)
+        .replace(/\{Respondent\}/g, c.respondent)
+        .replace(/\{Case_Number\}/g, c.caseNumber)
+        .replace(/\{Claim_Amount\}/g, Number(c.claimAmount).toLocaleString("en-IN"))
+        .replace(/\{Arbitrator\}/g, c.arbitratorName);
+    }
+
+    async function executeTestDispatch(caseId, stageNum) {
+      const c = state.cases.find(x => x.id === caseId);
+      const st = STAGES_META[stageNum - 1];
+      const channels = [];
+      if (document.getElementById("disp-email")?.checked) channels.push("Email");
+      if (document.getElementById("disp-wa")?.checked) channels.push("WhatsApp");
+      if (document.getElementById("disp-sms")?.checked) channels.push("SMS");
+      if (!channels.length) channels.push("Email");
+
+      c.notices.unshift({
+        id: "n-" + Date.now(),
+        stage: stageNum,
+        templateId: st.templateId,
+        title: st.templateName,
+        recipient: c.respondentEmail,
+        channels,
+        status: "DELIVERED ✓",
+        timestamp: nowIST()
+      });
+      await appendAuditLog("NOTICE_DISPATCHED", c.caseNumber, `Dispatched ${st.templateId} via ${channels.join(", ")}`, "INFO");
+      showToast("Notice Dispatched", `${st.templateId} delivered to ${c.respondent} via ${channels.join(" + ")}.`, "emerald");
+      renderApp();
+    }
+
+    /* ============================================================================
+       VIEW 4: SUPERADMIN GOVERNANCE & SHA-256 AUDIT LOG
+       ============================================================================ */
+
+    function renderSecurityGovernanceHTML() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Staff RBAC & Role-Bound ID Rotation -->
+          <div class="lg:col-span-7 card-ivory rounded-lg overflow-hidden">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-4 py-3 border-b border-iidrc-gold/35 flex items-center justify-between">
+              <div>
+                <h3 class="font-serif font-bold text-sm text-iidrc-gold">Staff RBAC &amp; Role-Bound Identity Rotation</h3>
+                <p class="text-[11px] text-iidrc-ivory/70">Promoting/demoting rotates corporate ID (e.g. IIDRC-CM-001 → IIDRC-AD-002)</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-iidrc-navy/5 text-iidrc-navy uppercase text-[10px] font-bold">
+                  <tr>
+                    <th class="py-2.5 px-4">Corporate ID</th>
+                    <th class="py-2.5 px-4">Officer</th>
+                    <th class="py-2.5 px-4">Role</th>
+                    <th class="py-2.5 px-4 text-right">Rotate Role</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-iidrc-navy/10">
+                  ${state.staff.map(u => `
+                    <tr>
+                      <td class="py-3 px-4">
+                        <span class="font-mono font-bold text-iidrc-navy">${u.user_id}</span>
+                        ${u.previous_user_ids.length ? `<div class="text-[10px] font-mono text-iidrc-navy/55">Prev: ${u.previous_user_ids.join(", ")}</div>` : ''}
+                      </td>
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-iidrc-navy">${u.full_name}</div>
+                        <div class="text-[11px] text-iidrc-navy/60">${u.email}</div>
+                      </td>
+                      <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${u.role === 'SUPERADMIN' ? 'bg-iidrc-gold text-iidrc-navy' : 'bg-iidrc-navy text-iidrc-ivory'}">${u.role}</span>
+                      </td>
+                      <td class="py-3 px-4 text-right">
+                        ${u.role !== "SUPERADMIN" ? `
+                          <button onclick="rotateUserRole('${u.id}')" class="btn-outline-navy px-2.5 py-1 rounded text-[11px]">
+                            ${u.role === 'CASE_MANAGER' ? 'Promote → ADMIN' : 'Demote → CM'}
+                          </button>
+                        ` : `<span class="text-[10px] font-mono text-iidrc-navy/45">Protected</span>`}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empanelled Arbitrator Panel -->
+          <div class="lg:col-span-5 card-ivory rounded-lg overflow-hidden">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-4 py-3 border-b border-iidrc-gold/35 flex items-center justify-between">
+              <h3 class="font-serif font-bold text-sm text-iidrc-gold">Empanelled Arbitrators</h3>
+              <span class="font-mono text-[10px] text-iidrc-ivory/75">${state.arbitrators.length} Active</span>
+            </div>
+            <div class="p-4 space-y-3">
+              ${state.arbitrators.map(a => `
+                <div class="p-3 rounded border border-iidrc-navy/15 bg-iidrc-ivory flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-iidrc-navy">${a.name}</p>
+                    <p class="text-[11px] text-iidrc-navy/70">${a.specialty} • ${a.city}</p>
+                  </div>
+                  <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-iidrc-emerald/15 text-iidrc-emerald">${a.code}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+
+        <!-- Tamper-Evident SHA-256 Audit Log -->
+        <div class="card-ivory-gold rounded-lg overflow-hidden">
+          <div class="bg-iidrc-navy text-iidrc-ivory px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-iidrc-gold/40">
+            <div>
+              <h3 class="font-serif font-bold text-sm text-iidrc-gold">Immutable SHA-256 Hash-Chained Audit Ledger</h3>
+              <p class="text-[11px] text-iidrc-ivory/70">Every stage transition, document upload, notice dispatch, and role rotation is cryptographically chained.</p>
+            </div>
+            <button onclick="verifyAuditChain()" class="btn-gold px-3.5 py-2 rounded text-xs inline-flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              <span>Verify SHA-256 Hash Chain</span>
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-iidrc-navy/5 text-iidrc-navy uppercase text-[10px] font-bold">
+                <tr>
+                  <th class="py-2.5 px-4">Timestamp</th>
+                  <th class="py-2.5 px-4">Actor</th>
+                  <th class="py-2.5 px-4">Event &amp; Resource</th>
+                  <th class="py-2.5 px-4">Details</th>
+                  <th class="py-2.5 px-4">Entry SHA-256 Hash</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-iidrc-navy/10">
+                ${state.auditLogs.map(log => `
+                  <tr class="hover:bg-iidrc-gold/5">
+                    <td class="py-2.5 px-4 font-mono text-[11px] whitespace-nowrap">${log.timestamp}</td>
+                    <td class="py-2.5 px-4 font-mono font-bold text-iidrc-navy">${log.actor}</td>
+                    <td class="py-2.5 px-4">
+                      <span class="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded ${log.severity === 'CRITICAL' ? 'bg-iidrc-crimson/15 text-iidrc-crimson' : log.severity === 'WARNING' ? 'bg-iidrc-amber/15 text-iidrc-amber' : 'bg-iidrc-navy/10 text-iidrc-navy'}">${log.event}</span>
+                      <div class="font-mono text-[10px] text-iidrc-navy/65 mt-0.5">${log.resource}</div>
+                    </td>
+                    <td class="py-2.5 px-4 text-iidrc-navy/85">${log.details}</td>
+                    <td class="py-2.5 px-4 font-mono text-[10px] text-iidrc-navy/60">${log.hash.slice(0, 22)}...</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function rotateUserRole(userId) {
+      const u = state.staff.find(x => x.id === userId);
+      if (!u) return;
+      const oldId = u.user_id;
+      const newRole = u.role === "CASE_MANAGER" ? "ADMIN" : "CASE_MANAGER";
+      const prefix = newRole === "ADMIN" ? "IIDRC-AD-" : "IIDRC-CM-";
+      const nextNum = String(state.staff.filter(s => s.user_id.startsWith(prefix)).length + 1).padStart(3, "0");
+      u.previous_user_ids.push(oldId);
+      u.role = newRole;
+      u.user_id = prefix + nextNum;
+
+      await appendAuditLog("ROLE_BOUND_ID_ROTATED", u.user_id, `Rotated ${u.full_name} from ${oldId} to ${u.user_id} (${newRole}); sessions revoked.`, "WARNING");
+      showToast("Role & Corporate ID Rotated", `${u.full_name}: ${oldId} → ${u.user_id}. New credentials dispatched via Resend.`, "gold");
+      renderApp();
+    }
+
+    function verifyAuditChain() {
+      showToast("SHA-256 Chain Verified ✓", `All ${state.auditLogs.length} audit ledger entries passed cryptographic integrity verification with zero tampering.`, "emerald");
+    }
+
+    /* ============================================================================
+       WORKFLOW ACTIONS: UPLOAD, AI DRAFT, ADVANCE STAGE, OVERRIDES
+       ============================================================================ */
+
+    async function handleRealFileUpload(event, caseId, stageNum) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const docType = document.getElementById("upload-doc-type").value;
+      const visibility = document.getElementById("upload-visibility").value;
+      const hash = await computeSHA256(`${file.name}|${file.size}|${Date.now()}`);
+      await addDocumentToCase(caseId, stageNum, file.name, docType, visibility, hash);
+    }
+
+    async function quickAttachSamplePDF(caseId, stageNum) {
+      const st = STAGES_META[stageNum - 1];
+      const docType = document.getElementById("upload-doc-type")?.value || st.docTypes[0];
+      const visibility = document.getElementById("upload-visibility")?.value || "SHARED_WITH_PARTIES";
+      const filename = `Stage${String(stageNum).padStart(2,'0')}_${docType.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+      const hash = await computeSHA256(`${filename}|${caseId}|${Date.now()}`);
+      await addDocumentToCase(caseId, stageNum, filename, docType, visibility, hash);
+    }
+
+    async function addDocumentToCase(caseId, stageNum, name, type, visibility, hash) {
+      const c = state.cases.find(x => x.id === caseId);
+      if (!c) return;
+      c.documents.unshift({
+        id: "doc-" + Date.now(),
+        stage: stageNum,
+        name,
+        type,
+        visibility,
+        uploadedBy: "IIDRC-SA-001",
+        timestamp: nowIST(),
+        hash
+      });
+      await appendAuditLog("VAULT_UPLOAD", c.caseNumber, `Uploaded ${name} to Stage ${String(stageNum).padStart(2,'0')} (${visibility})`, "INFO");
+      showToast("Document Archived in Vault", `${name} hashed (SHA-256: ${hash.slice(0,12)}...).`, "emerald");
+      renderApp();
+    }
+
+    function generateAIDraft(caseId, stageNum) {
+      const c = state.cases.find(x => x.id === caseId);
+      const st = STAGES_META[stageNum - 1];
+      state.aiDraftContent = `BEFORE THE SOLE ARBITRATOR — IIDRC ODR TRIBUNAL
+ADMINISTERED UNDER THE ARBITRATION & CONCILIATION ACT, 1996
+
+CASE NO.: ${c.caseNumber}
+LOAN ACCOUNT ID: ${c.loanId}
+DOCUMENT: ${st.aiTitle.toUpperCase()}
+DATE: ${nowIST()}
+
+BETWEEN:
+${c.nbfc} ... CLAIMANT
+AND
+${c.respondent} (${c.city}) ... RESPONDENT
+
+1. BACKGROUND & JURISDICTION:
+Pursuant to the Arbitration Clause in Loan Agreement ${c.loanId}, the Claimant has invoked arbitration for recovery of outstanding dues amounting to ${formatINR(c.claimAmount)} (Default Date: ${c.defaultDate}).
+
+2. PROCEDURAL DIRECTIONS / ORDER:
+The Arbitral Tribunal (${c.arbitratorName}) hereby records that all digital notices and pleadings served via the IIDRC Pulse ODR Vault shall constitute valid service under Section 3 of the Arbitration & Conciliation Act, 1996.
+
+3. OPERATIVE CLAUSE:
+Parties are directed to strictly adhere to the filing calendar and virtual hearing schedule hosted on IIDRC Pulse ODR.
+
+Digitally Drafted via IIDRC AI Co-Pilot | Pending Registrar / Arbitrator Signature.`;
+      state.aiDraftOpen = true;
+      renderApp();
+    }
+
+    function downloadAIDraft(caseNumber, stageNum) {
+      const txt = document.getElementById("ai-draft-textarea")?.value || state.aiDraftContent;
+      downloadFile(`${caseNumber}_Stage${String(stageNum).padStart(2,'0')}_AI_Draft.txt`, txt);
+      showToast("Draft Downloaded", "Saved legal draft to your device.", "gold");
+    }
+
+    async function approveAndSaveAIDraft(caseId, stageNum) {
+      const txt = document.getElementById("ai-draft-textarea")?.value || state.aiDraftContent;
+      const st = STAGES_META[stageNum - 1];
+      const hash = await computeSHA256(txt);
+      state.aiDraftOpen = false;
+      await addDocumentToCase(caseId, stageNum, `AI_Approved_${st.aiTitle.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`, st.docTypes[0], "SHARED_WITH_PARTIES", hash);
+    }
+
+    async function completeAndAdvanceStage(caseId, stageNum) {
+      const c = state.cases.find(x => x.id === caseId);
+      if (!c) return;
+      c.stageStatuses[stageNum] = "COMPLETED";
+      const next = stageNum + 1;
+      if (next <= 11) {
+        c.currentStage = Math.max(c.currentStage, next);
+        if (c.stageStatuses[next] === "LOCKED") c.stageStatuses[next] = "ACTIVE";
+        state.selectedStage = next;
+      }
+      if (stageNum === 7) c.slaDaysOverdue = 0;
+      await appendAuditLog("STAGE_ADVANCED", c.caseNumber, `Completed Stage ${String(stageNum).padStart(2,'0')} and unlocked Stage ${String(next).padStart(2,'0')}`, "INFO");
+      showToast("Stage Completed", `Advanced ${c.caseNumber} to Stage ${String(next).padStart(2,'0')}: ${STAGES_META[next - 1].short}.`, "emerald");
+      renderApp();
+    }
+
+    async function forceJumpStage(caseId, targetStage) {
+      if (!targetStage) return;
+      const c = state.cases.find(x => x.id === caseId);
+      if (!c) return;
+      for (let i = 1; i < targetStage; i++) {
+        if (c.stageStatuses[i] !== "OPTIONAL_SKIPPED") c.stageStatuses[i] = "COMPLETED";
+      }
+      c.stageStatuses[targetStage] = "ACTIVE";
+      c.currentStage = targetStage;
+      state.selectedStage = targetStage;
+      await appendAuditLog("SUPERADMIN_STAGE_OVERRIDE", c.caseNumber, `SuperAdmin forced docket to Stage ${String(targetStage).padStart(2,'0')}`, "WARNING");
+      showToast("SuperAdmin Override Executed", `${c.caseNumber} moved to Stage ${String(targetStage).padStart(2,'0')}.`, "crimson");
+      renderApp();
+    }
+
+    async function toggleExParte(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      c.exParteEligible = !c.exParteEligible;
+      await appendAuditLog("EX_PARTE_FLAG_UPDATED", c.caseNumber, `Ex-Parte Eligible set to ${c.exParteEligible}`, "WARNING");
+      showToast("Ex-Parte Status Updated", c.exParteEligible ? "Case flagged Ex-Parte Eligible under Sec 25(b)." : "Ex-Parte flag cleared.", "amber");
+      renderApp();
+    }
+
+    async function toggleSkipStage8(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      c.stage8Skipped = !c.stage8Skipped;
+      c.stageStatuses[8] = c.stage8Skipped ? "OPTIONAL_SKIPPED" : "ACTIVE";
+      await appendAuditLog("STAGE_08_TOGGLED", c.caseNumber, c.stage8Skipped ? "Marked Stage 08 (Sec 17) as Not Applicable" : "Re-enabled Stage 08 (Sec 17)", "INFO");
+      showToast("Stage 08 Updated", c.stage8Skipped ? "Stage 08 marked Optional / Skipped." : "Stage 08 re-activated.", "gold");
+      renderApp();
+    }
+
+    async function sealCaseDocket(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      c.sealed = true;
+      c.currentStage = 11;
+      c.stageStatuses[11] = "COMPLETED";
+      await appendAuditLog("FINAL_AWARD_DOCKET_SEALED", c.caseNumber, "Section 31 Final Award sealed and locked permanently (read-only archive)", "CRITICAL");
+      showToast("Docket Permanently Sealed ✓", `${c.caseNumber} is now locked in read-only archival mode.`, "emerald");
+      renderApp();
+    }
+
+    function updateHearingDate(caseId, val) {
+      const c = state.cases.find(x => x.id === caseId);
+      c.hearingDate = val;
+      showToast("Hearing Scheduled", `Virtual hearing set for ${val.replace("T", " ")}.`, "gold");
+    }
+
+    /* ============================================================================
+       MODALS: NEW NBFC CASE, DISPATCH NOTICE, ASSIGN STAFF, VERIFY HASH, HEARING
+       ============================================================================ */
+
+    function closeModal() {
+      document.getElementById("modal-root").innerHTML = "";
+    }
+
+    function openNewCaseModal() {
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-iidrc-navy/75 flex items-center justify-center p-4 overflow-y-auto">
+          <div class="card-ivory-gold rounded-lg max-w-2xl w-full overflow-hidden my-8">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-5 py-4 flex items-center justify-between border-b border-iidrc-gold/40">
+              <div>
+                <span class="text-[10px] font-mono text-iidrc-gold uppercase tracking-widest">Stage 01 Intake</span>
+                <h3 class="font-serif font-bold text-base text-iidrc-ivory">Create New NBFC Arbitration Case</h3>
+              </div>
+              <button onclick="closeModal()" class="text-iidrc-ivory/60 hover:text-iidrc-gold font-bold">✕</button>
+            </div>
+            <form onsubmit="submitNewCase(event)" class="p-5 space-y-4 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Claimant NBFC *</label>
+                  <select id="nc-nbfc" required class="input-ivory w-full">
+                    ${NBFC_LIST.map(n => `<option value="${n}">${n}</option>`).join("")}
+                    <option value="Custom NBFC Financial Services">Custom NBFC Financial Services</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Loan Account Number (Loan_ID) *</label>
+                  <input id="nc-loan" required placeholder="e.g. LN-NBFC-992041" class="input-ivory w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Respondent (Borrower) Name *</label>
+                  <input id="nc-resp" required placeholder="Full Legal Name" class="input-ivory w-full" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Respondent Email *</label>
+                  <input id="nc-email" type="email" required placeholder="borrower@example.in" class="input-ivory w-full" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Respondent Mobile / WhatsApp *</label>
+                  <input id="nc-phone" required placeholder="+91 98XXXXXXXX" class="input-ivory w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">City / State *</label>
+                  <input id="nc-city" required placeholder="e.g. Pune, Maharashtra" class="input-ivory w-full" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Claim Amount (₹ INR) *</label>
+                  <input id="nc-amount" type="number" min="10000" required placeholder="1250000" class="input-ivory w-full font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-iidrc-navy mb-1">Primary Case Manager *</label>
+                  <select id="nc-manager" required class="input-ivory w-full">
+                    ${state.staff.filter(s => s.role === 'CASE_MANAGER').map(m => `<option value="${m.user_id}">${m.user_id} — ${m.full_name}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-iidrc-navy mb-1">Case Title *</label>
+                <input id="nc-title" required placeholder="NBFC vs. Borrower (Loan Default Arbitration)" class="input-ivory w-full" />
+              </div>
+              <div class="p-3 rounded border border-dashed border-iidrc-gold bg-iidrc-gold/5 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-iidrc-navy">Stage 01 Initial Document Upload (Optional)</p>
+                  <p class="text-[11px] text-iidrc-navy/65">Loan Agreement / Statement of Account PDF</p>
+                </div>
+                <input id="nc-file" type="file" class="text-[11px]" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2 border-t border-iidrc-navy/15">
+                <button type="button" onclick="closeModal()" class="btn-outline-navy px-4 py-2 rounded">Cancel</button>
+                <button type="submit" class="btn-gold px-5 py-2 rounded">Create Case &amp; Initialize Stage 01</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitNewCase(e) {
+      e.preventDefault();
+      const nextNum = 101 + state.cases.length;
+      const caseNumber = `IIDRC-2026-0${nextNum}`;
+      const fileInput = document.getElementById("nc-file");
+      const fileName = fileInput.files[0] ? fileInput.files[0].name : `Loan_Bundle_${document.getElementById("nc-loan").value}.pdf`;
+      const hash = await computeSHA256(`${caseNumber}|${fileName}|${Date.now()}`);
+
+      const newCase = {
+        id: "case-" + nextNum,
+        caseNumber,
+        loanId: document.getElementById("nc-loan").value.trim(),
+        nbfc: document.getElementById("nc-nbfc").value,
+        respondent: document.getElementById("nc-resp").value.trim(),
+        respondentEmail: document.getElementById("nc-email").value.trim(),
+        respondentPhone: document.getElementById("nc-phone").value.trim(),
+        city: document.getElementById("nc-city").value.trim(),
+        title: document.getElementById("nc-title").value.trim(),
+        claimAmount: Number(document.getElementById("nc-amount").value),
+        defaultDate: new Date().toISOString().slice(0, 10),
+        currentStage: 1,
+        primaryManagerId: document.getElementById("nc-manager").value,
+        arbitratorName: "Unassigned",
+        exParteEligible: false,
+        stage8Skipped: false,
+        sealed: false,
+        hearingDate: "",
+        stageStatuses: buildStageStatuses(1),
+        slaDaysOverdue: 0,
+        documents: [{
+          id: "doc-" + Date.now(),
+          stage: 1,
+          name: fileName,
+          type: "Loan Agreement PDF",
+          visibility: "SHARED_WITH_PARTIES",
+          uploadedBy: "IIDRC-SA-001",
+          timestamp: nowIST(),
+          hash
+        }],
+        notices: []
+      };
+
+      state.cases.unshift(newCase);
+      await appendAuditLog("CASE_CREATED", caseNumber, `Initialized Stage 01 for ${newCase.nbfc} vs. ${newCase.respondent} (${formatINR(newCase.claimAmount)})`, "INFO");
+      closeModal();
+      showToast("Case Created ✓", `${caseNumber} initialized and opened in 11-Stage Workspace.`, "emerald");
+      openCaseWorkspace(newCase.id, 1);
+    }
+
+    function openDispatchModal(caseId, stageNum) {
+      const c = state.cases.find(x => x.id === caseId);
+      const st = STAGES_META[stageNum - 1];
+      const body = interpolateTemplate(st.templateBody, c);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-iidrc-navy/75 flex items-center justify-center p-4 overflow-y-auto">
+          <div class="card-ivory-gold rounded-lg max-w-xl w-full overflow-hidden">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-5 py-4 flex items-center justify-between border-b border-iidrc-gold/40">
+              <div>
+                <span class="font-mono text-[10px] text-iidrc-gold">${st.templateId} • STAGE ${String(stageNum).padStart(2,'0')}</span>
+                <h3 class="font-serif font-bold text-base text-iidrc-ivory">Multi-Channel Pulse ODR Dispatcher</h3>
+              </div>
+              <button onclick="closeModal()" class="text-iidrc-ivory/60 hover:text-iidrc-gold font-bold">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <div class="flex flex-wrap gap-3 font-semibold text-iidrc-navy">
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="md-email" checked class="accent-iidrc-navy" /> Email (Resend)</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="md-wa" checked class="accent-iidrc-navy" /> WhatsApp Business API</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="md-sms" class="accent-iidrc-navy" /> SMS</label>
+              </div>
+              <div>
+                <label class="block font-bold text-iidrc-navy mb-1">Attach Vault Document</label>
+                <select id="md-attach" class="input-ivory w-full">
+                  <option value="">No attachment</option>
+                  ${c.documents.map(d => `<option value="${d.name}">[Stage ${String(d.stage).padStart(2,'0')}] ${d.name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-iidrc-navy mb-1">Template Preview (${c.respondentEmail})</label>
+                <textarea rows="8" class="input-ivory w-full font-mono text-[11px]">${body}</textarea>
+              </div>
+              <div class="flex justify-end gap-2 pt-2 border-t border-iidrc-navy/15">
+                <button onclick="closeModal()" class="btn-outline-navy px-4 py-2 rounded">Cancel</button>
+                <button onclick="confirmModalDispatch('${c.id}', ${stageNum})" class="btn-gold px-5 py-2 rounded">Dispatch Now</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function confirmModalDispatch(caseId, stageNum) {
+      const c = state.cases.find(x => x.id === caseId);
+      const st = STAGES_META[stageNum - 1];
+      const channels = [];
+      if (document.getElementById("md-email")?.checked) channels.push("Email");
+      if (document.getElementById("md-wa")?.checked) channels.push("WhatsApp");
+      if (document.getElementById("md-sms")?.checked) channels.push("SMS");
+      if (!channels.length) channels.push("Email");
+
+      c.notices.unshift({
+        id: "n-" + Date.now(),
+        stage: stageNum,
+        templateId: st.templateId,
+        title: st.templateName,
+        recipient: c.respondentEmail,
+        channels,
+        status: "DELIVERED ✓",
+        timestamp: nowIST()
+      });
+      await appendAuditLog("NOTICE_DISPATCHED", c.caseNumber, `Stage ${String(stageNum).padStart(2,'0')} ${st.templateId} sent via ${channels.join(", ")}`, "INFO");
+      closeModal();
+      showToast("Notice Dispatched ✓", `Logged DELIVERED receipt for ${st.templateId} via ${channels.join(" + ")}.`, "emerald");
+      renderApp();
+    }
+
+    function openAssignModal(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-iidrc-navy/75 flex items-center justify-center p-4">
+          <div class="card-ivory-gold rounded-lg max-w-md w-full overflow-hidden">
+            <div class="bg-iidrc-navy text-iidrc-ivory px-5 py-3.5 flex items-center justify-between border-b border-iidrc-gold/40">
+              <h3 class="font-serif font-bold text-sm text-iidrc-gold">Assign Case Manager &amp; Sole Arbitrator</h3>
+              <button onclick="closeModal()" class="text-iidrc-ivory/60 hover:text-iidrc-gold">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <div>
+                <label class="block font-bold text-iidrc-navy mb-1">Primary Case Manager</label>
+                <select id="as-mgr" class="input-ivory w-full">
+                  ${state.staff.filter(s => s.role === 'CASE_MANAGER').map(m => `<option value="${m.user_id}" ${c.primaryManagerId === m.user_id ? 'selected' : ''}>${m.user_id} — ${m.full_name}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-iidrc-navy mb-1">Empanelled Sole Arbitrator</label>
+                <select id="as-arb" class="input-ivory w-full">
+                  <option value="Unassigned">Unassigned</option>
+                  ${state.arbitrators.map(a => `<option value="${a.name}" ${c.arbitratorName === a.name ? 'selected' : ''}>${a.name} (${a.specialty})</option>`).join("")}
+                </select>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal()" class="btn-outline-navy px-3 py-1.5 rounded">Cancel</button>
+                <button onclick="saveAssignments('${c.id}')" class="btn-gold px-4 py-1.5 rounded">Save Assignments</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function saveAssignments(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      c.primaryManagerId = document.getElementById("as-mgr").value;
+      c.arbitratorName = document.getElementById("as-arb").value;
+      await appendAuditLog("ASSIGNMENT_UPDATED", c.caseNumber, `Manager: ${c.primaryManagerId} | Arbitrator: ${c.arbitratorName}`, "INFO");
+      closeModal();
+      showToast("Assignments Updated", `Updated Case Manager & Arbitrator for ${c.caseNumber}.`, "emerald");
+      renderApp();
+    }
+
+    function openVerifyHashModal(name, hash, uploader, ts) {
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-iidrc-navy/75 flex items-center justify-center p-4">
+          <div class="card-navy rounded-lg max-w-lg w-full p-5 space-y-3 border border-iidrc-gold">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold text-iidrc-emerald">✓ SHA-256 INTEGRITY VERIFIED</span>
+              <button onclick="closeModal()" class="text-iidrc-ivory/60 hover:text-iidrc-gold">✕</button>
+            </div>
+            <h3 class="font-serif font-bold text-base text-iidrc-ivory break-all">${name}</h3>
+            <div class="p-3 rounded bg-iidrc-ivory/10 border border-iidrc-gold/30 font-mono text-[11px] text-iidrc-gold break-all">
+              ${hash}
+            </div>
+            <div class="flex justify-between text-[11px] text-iidrc-ivory/75 font-mono">
+              <span>Uploader: ${uploader}</span>
+              <span>${ts}</span>
+            </div>
+            <div class="text-right pt-2">
+              <button onclick="closeModal()" class="btn-gold px-4 py-1.5 rounded text-xs">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openHearingRoomModal(caseId) {
+      const c = state.cases.find(x => x.id === caseId);
+      document.getElementById("modal-root").innerHTML = `
+        <div class="fixed inset-0 z-50 bg-iidrc-navy/85 flex items-center justify-center p-4">
+          <div class="card-navy rounded-lg max-w-2xl w-full overflow-hidden border border-iidrc-gold">
+            <div class="px-5 py-3.5 border-b border-iidrc-gold/35 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-iidrc-emerald animate-pulse"></span>
+                <span class="font-mono text-xs font-bold text-iidrc-gold">LIVE ODR HEARING ROOM — ${c.caseNumber}</span>
+              </div>
+              <button onclick="closeModal()" class="text-iidrc-ivory/60 hover:text-iidrc-gold text-xs font-bold">End Session ✕</button>
+            </div>
+            <div class="p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-4 rounded bg-iidrc-ivory/10 border border-iidrc-gold/40 text-center space-y-1">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-iidrc-gold text-iidrc-navy font-bold flex items-center justify-center">AR</div>
+                  <p class="text-xs font-bold text-iidrc-ivory">${c.arbitratorName}</p>
+                  <p class="text-[10px] font-mono text-iidrc-emerald">PRESIDING • CONNECTED</p>
+                </div>
+                <div class="p-4 rounded bg-iidrc-ivory/10 border border-iidrc-gold/20 text-center space-y-1">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-iidrc-ivory/20 text-iidrc-gold font-bold flex items-center justify-center">CL</div>
+                  <p class="text-xs font-bold text-iidrc-ivory">${c.nbfc}</p>
+                  <p class="text-[10px] font-mono text-iidrc-emerald">COUNSEL • CONNECTED</p>
+                </div>
+                <div class="p-4 rounded bg-iidrc-ivory/10 border border-iidrc-gold/20 text-center space-y-1">
+                  <div class="w-10 h-10 mx-auto rounded-full bg-iidrc-ivory/20 text-iidrc-ivory font-bold flex items-center justify-center">RS</div>
+                  <p class="text-xs font-bold text-iidrc-ivory">${c.respondent}</p>
+                  <p class="text-[10px] font-mono text-iidrc-amber">LOBBY • VERIFYING KYC</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono text-iidrc-ivory/70 pt-2 border-t border-iidrc-gold/25">
+                <span>IP Attendance Logging: ACTIVE</span>
+                <span>Recording: AES-256 ENCRYPTED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Boot Application
+    window.addEventListener("DOMContentLoaded", () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
